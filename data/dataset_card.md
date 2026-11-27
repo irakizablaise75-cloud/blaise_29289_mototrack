@@ -29,7 +29,7 @@ MotoTrack loads the three original daily summary CSVs under `data/raw/daily_data
 | `transition-treatment-electric-motorcycle-daily-data.csv` | `TRANSITION_TREATMENT_ELECTRIC` | 88 | 9 | 2023-12-10 to 2023-12-21 |
 | **Total** | | **2,718** | **119 distinct rider IDs; 235 rider/group pairs** | **2023-11-13 to 2023-12-21** |
 
-The source group is assigned during loading from the staging table. It is required because a rider may occur in multiple groups, and a rider/date alone is not the unique daily key.
+The source group is assigned during loading from the staging table. There are no duplicate `(user_id, date)` keys within any single source file, but 88 rider/date pairs occur in both transition files. These are valid rows in different study groups, so `(rider_id, source_group, operating_date)` is the required daily key.
 
 ## 3. Fields and mapping
 
@@ -58,7 +58,7 @@ No source field maps to `SOURCE_GROUP` attributes, `MAINTENANCE_EVENTS`, `MAINTE
 1. Trim every text value and convert empty strings to `NULL` with `NULLIF(TRIM(column), '')`.
 2. Confirm each `date` matches `YYYY-MM-DD`; the three files contain no invalid or missing dates.
 3. Confirm every populated numeric value parses as a number; the three files contain no non-numeric values.
-4. Confirm no duplicate rows and no duplicate `(user_id, date)` pairs; the three files contain none.
+4. Confirm no duplicate rows or `(user_id, date)` pairs within each source file; the files contain none. Preserve shared rider/date pairs across the two transition groups because the group is part of the target key.
 5. Seed the three `SOURCE_GROUP` rows before loading daily rows.
 6. Load distinct riders first, then upsert daily rows on `(rider_id, source_group, operating_date)`.
 7. Leave blank financial and energy fields as `NULL`; never substitute zero.
@@ -70,7 +70,8 @@ The raw files were profiled before any cleaning. Counts below are across all thr
 | Quality check | Result |
 |---|---:|
 | Duplicate rows (all columns) | 0 |
-| Duplicate `(user_id, date)` keys | 0 |
+| Duplicate `(user_id, date)` keys within a source group | 0 |
+| Rider/date pairs shared across transition groups | 88 |
 | Missing `user_id` | 0 |
 | Missing `date` | 0 |
 | Invalid `date` format | 0 |

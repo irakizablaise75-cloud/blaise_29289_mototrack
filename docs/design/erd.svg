@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1100" viewBox="0 0 1600 1100" role="img" aria-labelledby="title description">
   <title id="title">MotoTrack daily-data entity relationship diagram (crow's-foot notation)</title>
-  <desc id="description">Logical MotoTrack schema in crow's-foot notation: riders, source groups, daily operations across three study groups, maintenance types, optional maintenance events, audit log, and three staging tables. One-to-many relationships: source group and rider to daily operations; rider and maintenance type to maintenance events.</desc>
+  <desc id="description">Physical Phase IV MotoTrack schema in crow's-foot notation: riders, source groups, daily operations across three study groups, maintenance types, optional maintenance events, audit log, and three staging tables. Delete rules are labelled on every relationship: NO ACTION for daily facts, CASCADE for rider events, and SET NULL for event category.</desc>
   <defs>
     <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
       <path d="M1 1 L11 6 L1 11 Z" fill="#64748b"/>
@@ -85,7 +85,7 @@
   <text class="entity-name" x="540" y="971">AUDIT_LOG</text>
   <text class="field" x="545" y="1008">PK  audit_id · table_name · record_key · action_type</text>
   <text class="field" x="545" y="1034">changed_by · changed_at · old_summary · new_summary</text>
-  <text class="note" x="545" y="1058">Standalone audit record; trigger-written, no FK.</text>
+  <text class="note" x="545" y="1058">Standalone audit record; optional original 03_sql trigger, no FK.</text>
 
   <!-- STAGING -->
   <rect class="entity" x="1140" y="140" width="400" height="150"/>
@@ -112,6 +112,7 @@
   <path class="crowsfoot" d="M508 460 L520 451 M508 460 L520 460 M508 460 L520 469"/>
   <text class="cardinality" x="394" y="448">1</text>
   <text class="cardinality" x="484" y="448">0..*</text>
+  <text class="subtitle" x="398" y="474">NO ACTION</text>
 
   <!-- Relationship: RIDERS 1 : 0..* DAILY_OPERATIONS -->
   <path class="relation" d="M360 230 H520"/>
@@ -120,6 +121,7 @@
   <text class="cardinality" x="394" y="218">1</text>
   <text class="cardinality" x="484" y="218">0..*</text>
   <text class="subtitle" x="392" y="285">has daily rows</text>
+  <text class="subtitle" x="398" y="244">NO ACTION</text>
 
   <!-- Relationship: MAINTENANCE_TYPE 1 : 0..* MAINTENANCE_EVENTS -->
   <path class="relation" d="M360 700 H430 V770 H520"/>
@@ -127,6 +129,7 @@
   <path class="crowsfoot" d="M508 770 L520 761 M508 770 L520 770 M508 770 L520 779"/>
   <text class="cardinality" x="394" y="688">1</text>
   <text class="cardinality" x="486" y="758">0..*</text>
+  <text class="subtitle" x="398" y="714">ON DELETE SET NULL</text>
 
   <!-- Relationship: RIDERS 1 : 0..* MAINTENANCE_EVENTS -->
   <path class="relation" d="M60 260 H35 V850 H520"/>
@@ -134,6 +137,7 @@
   <path class="crowsfoot" d="M508 850 L520 841 M508 850 L520 850 M508 850 L520 859"/>
   <text class="cardinality" x="44" y="240">1</text>
   <text class="cardinality" x="486" y="838">0..*</text>
+  <text class="subtitle" x="398" y="894">ON DELETE CASCADE</text>
 
   <!-- Dataflow: staging -> daily operations -->
   <path class="dataflow" d="M1140 215 H1100 V300 H1080" marker-end="url(#arrow)"/>
@@ -141,9 +145,9 @@
   <path class="dataflow" d="M1140 595 H1120 V420 H1080" marker-end="url(#arrow)"/>
   <text class="note" x="1088" y="712">CSV import</text>
 
-  <!-- Dataflow: daily operations -> audit log -->
+  <!-- Optional dataflow: daily operations -> original audit trigger -->
   <path class="dataflow" d="M800 660 V940" marker-end="url(#arrow)"/>
-  <text class="note" x="815" y="800">trigger</text>
+  <text class="note" x="815" y="800">optional 03_sql trigger</text>
 
   <!-- Legend -->
   <path class="relation" d="M60 1082 H130"/>
@@ -152,5 +156,6 @@
   <path class="relation" d="M240 1082 H300"/>
   <path class="crowsfoot" d="M288 1082 L300 1073 M288 1082 L300 1082 M288 1082 L300 1091"/>
   <text class="legend" x="312" y="1088">= many (crow's foot)</text>
-  <text class="subtitle" x="900" y="1088">Scope: no TRIPS table, trip count, GPS, or per-trip fare is loaded.</text>
+  <text class="subtitle" x="760" y="1088">Delete rules are labelled on each relationship.</text>
+  <text class="subtitle" x="1100" y="1060">No TRIPS table or trip count is loaded.</text>
 </svg>

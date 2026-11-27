@@ -46,16 +46,18 @@ The working input is the three original daily CSVs stored in `data/raw/daily_dat
 - `DAILY_OPERATIONS` — one row per rider, source group and day (daily activity, revenue and fuel/electric/maintenance measures)
 - `MAINTENANCE_TYPE` — maintenance-category lookup
 - `MAINTENANCE_EVENTS` — optional event-level maintenance records
-- `AUDIT_LOG` — changes captured by the audit trigger
+- `AUDIT_LOG` — standalone audit table used by the original `03_sql/` audit trigger
 - `STG_DAILY_BASELINE_FUEL`, `STG_DAILY_TRANSITION_FUEL`, `STG_DAILY_TRANSITION_ELECTRIC` — staging tables for the three source CSVs
 
 ## PL/SQL Features
 
-- Package `PKG_MOTOTRACK` with procedures, functions, a cursor, a record type, custom exceptions, and error handling
-- Function `calculate_profit` and `get_total_profit`
-- Audit trigger `TRG_DAILY_OPERATIONS_AUDIT`
-- SQL views `V_DAILY_PERFORMANCE`, `V_RIDER_SUMMARY`, `V_DAILY_TOTALS`, `V_MAINTENANCE_SUMMARY`
-- Validation and demonstration queries under `03_sql/07_tests/`
+The original working set under `03_sql/` also contains these PL/SQL objects; they are not required by the Phase IV exam folder layout:
+
+- Package `PKG_MOTOTRACK` with procedures, functions, a cursor, a record type, custom exceptions, and error handling (`03_sql/04_packages/`)
+- Functions `calculate_profit` and `get_total_profit`
+- Audit trigger `TRG_DAILY_OPERATIONS_AUDIT` (`03_sql/05_triggers/`)
+- SQL views `V_DAILY_PERFORMANCE`, `V_RIDER_SUMMARY`, `V_DAILY_TOTALS`, `V_MAINTENANCE_SUMMARY` (submission copy in `database/ddl/04_views.sql`)
+- Validation and demonstration queries under `03_sql/07_tests/` and `database/tests/`
 
 ## Phase III — Database Creation
 
@@ -66,9 +68,37 @@ The Phase III submission files are at the repository root, in the exact location
 
 Run the scripts in order using SQL*Plus or SQL Developer's script runner, with the connection and privileges specified in each script. Connect directly to the CDB root as SYSDBA to run `04_archive_log.sql`; it reports the current archive mode and does not change it. Do not enable ARCHIVELOG on the shared lab server. The PDB is `I_29289_BLAISE_MOTOTRACK_DB` and its administrator is `BLAISE_ADMIN`.
 
-## Planned Daily Data Load (Phase IV)
+## Phase IV — Tables, Data Loading and Validation
 
-In Phase IV, use a clean project schema. Run the scripts in numbered order: create the core tables, create the three staging tables, import each CSV from `data/raw/daily_data/` into its matching staging table, then run the daily load script. In SQL Developer, map source `user_id` to `rider_code` and `date` to `operating_date`. After loading, create the package, trigger, and views, then run the validation queries. The project uses only these daily source files.
+The Phase IV submission follows the exam folder layout: `database/ddl/`, `database/dml/`, `database/tests/` and `queries/`. Use a clean project schema created by the Phase III scripts in `database/setup/`, then connect as `BLAISE_ADMIN` to `I_29289_BLAISE_MOTOTRACK_DB`.
+
+Run `database/prepare_phase4.sql` first in SQL Developer. It creates the core and staging tables and applies the constraints. Only after it succeeds, import the three original daily CSVs from `data/raw/daily_data/` into their matching staging tables. In SQL Developer, map source `user_id` to `rider_code` and `date` to `operating_date`. The supplied SQL*Loader control files use `OPTIONS (SKIP=1)` so the CSV header is not imported. Never modify the source files.
+
+Run SQL*Loader from the repository root with the project administrator:
+
+```text
+sqlldr BLAISE_ADMIN@I_29289_BLAISE_MOTOTRACK_DB control=03_sql/03_data_loading/baseline_fuel.ctl log=baseline_fuel.log
+sqlldr BLAISE_ADMIN@I_29289_BLAISE_MOTOTRACK_DB control=03_sql/03_data_loading/transition_control_fuel.ctl log=transition_control_fuel.log
+sqlldr BLAISE_ADMIN@I_29289_BLAISE_MOTOTRACK_DB control=03_sql/03_data_loading/transition_treatment_electric.ctl log=transition_treatment_electric.log
+```
+
+After all three imports succeed, run `database/run_phase4.sql` from the repository root. It does not recreate the tables. Alternatively, run the post-import scripts in this order:
+
+| Order | Script | Purpose |
+|---|---|---|
+| 1 | `database/dml/05_staging_load.sql` | Staging import verification and counts |
+| 2 | `database/dml/06_clean.sql` | Trim, normalize, deduplicate and report every changed row count |
+| 3 | `database/dml/07_load_tables.sql` | Parent rows first, then re-runnable daily fact upsert |
+| 4 | `database/ddl/03_indexes.sql` | Indexes in `MOTOTRACK_IDX` and before/after execution plans |
+| 5 | `database/ddl/04_views.sql` | Reporting, summary and protected read-only views |
+| 6 | `database/tests/08_constraint_tests.sql` | Rejection test for each constraint type with Oracle error messages |
+| 7 | `database/tests/09_cascade_tests.sql` | CASCADE, SET NULL and NO ACTION demonstrations |
+| 8 | `database/tests/10_validation.sql` | Row counts, orphans, constraint status and report checks |
+| 9 | `queries/test_queries.sql` | Join, `GROUP BY`, subquery and view tests |
+
+The earlier scripts under `03_sql/` remain as the original Phase IV working set; the `database/` and `queries/` folders are the submission copies required by the exam. The normalized load is re-runnable after the staging data is imported. Before re-importing any CSV, truncate its matching staging table to avoid appending duplicate staging rows. Expected results are 1,480 baseline rows, 1,150 transition-control rows, 88 electric rows, 119 riders and 2,718 daily rows.
+
+Capture screenshots of the script output, constraint status, referential-action tests, execution plans and view queries under `screenshots/07_phase4/`; each screenshot must show the PDB name. The design evidence is `docs/design/erd.png`, `docs/design/erd.svg` and the updated `docs/design/data_dictionary.md`.
 
 ## Innovation
 
@@ -80,19 +110,37 @@ The project will use Microsoft Power BI to create interactive dashboards from th
 .
 ├── README.md
 ├── database/
-│   └── setup/
-│       ├── 01_create_pdb.sql
-│       ├── 02_create_user.sql
-│       ├── 03_tablespaces.sql
-│       ├── 04_archive_log.sql
-│       └── 05_verify.sql
+│   ├── setup/
+│   │   ├── 01_create_pdb.sql
+│   │   ├── 02_create_user.sql
+│   │   ├── 03_tablespaces.sql
+│   │   ├── 04_archive_log.sql
+│   │   └── 05_verify.sql
+│   ├── ddl/
+│   │   ├── 01_create_tables.sql
+│   │   ├── 02_constraints.sql
+│   │   ├── 03_indexes.sql
+│   │   └── 04_views.sql
+│   ├── dml/
+│   │   ├── 05_staging_load.sql
+│   │   ├── 06_clean.sql
+│   │   └── 07_load_tables.sql
+│   ├── tests/
+│   │   ├── 08_constraint_tests.sql
+│   │   ├── 09_cascade_tests.sql
+│   │   └── 10_validation.sql
+│   ├── prepare_phase4.sql
+│   └── run_phase4.sql
+├── queries/
+│   └── test_queries.sql
 ├── screenshots/
 │   ├── 01_pdb_creation/
 │   ├── 02_pdb_admin/
 │   ├── 03_tablespaces/
 │   ├── 04_archive_logging/
 │   ├── 05_em_express/
-│   └── 06_verification/
+│   ├── 06_verification/
+│   └── 07_phase4/                    (results of every test, showing your PDB name)
 ├── data/
 │   ├── dataset_card.md
 │   ├── original/

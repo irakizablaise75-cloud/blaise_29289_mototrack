@@ -124,7 +124,7 @@ Crow's-foot notation (as drawn in `erd.svg`/`erd.png`):
 - `RIDERS` **1** : **0..\*** `DAILY_OPERATIONS`
 - `RIDERS` **1** : **0..\*** `MAINTENANCE_EVENTS`
 - `MAINTENANCE_TYPE` **1** : **0..\*** `MAINTENANCE_EVENTS`
-- `AUDIT_LOG` is trigger-written with no foreign key. No trip-level or many-to-many table is required.
+- `AUDIT_LOG` is a standalone table with no foreign key; the optional original `03_sql/` trigger writes it. No trip-level or many-to-many table is required.
 
 For source row `579236`, `2023-11-14`, `BASELINE_FUEL`:
 

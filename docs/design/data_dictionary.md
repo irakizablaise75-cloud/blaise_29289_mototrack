@@ -2,128 +2,105 @@
 
 **Project:** MotoTrack — Motorcycle Taxi Daily Cost and Profit Tracker  
 **Student:** Irakiza Blaise (29289)  
-**Course:** INSY 8311 — Database Development with PL/SQL
+**Group:** I<br>
+**Course:** INSY 8311 — Database Development with PL/SQL<br>
+**Phase:** IV — Tables, Data Loading and Validation
 
-This is a **logical** data dictionary for Phase II. It lists entities, columns, keys and rules, and deliberately leaves out Oracle data types and sizes; physical types are chosen in Phase III and implemented in Phase IV. The current load uses all three daily source CSVs: 2,718 rows across three study groups.
+This is the **physical** data dictionary for the Oracle implementation. Phase II documented the logical model; Phase IV adds Oracle data types, sizes, nullability, named constraints, referential actions, indexes and view purposes. All core tables are created in `MOTOTRACK_DATA` and all explicitly created indexes are stored in `MOTOTRACK_IDX`.
 
-**Logical types used:** Identifier (surrogate key), Code (short business code), Text, Date, Numeric, Timestamp.
+## 1. Table purposes and 3NF summary
 
-## 1. Entity overview
-
-| Table | Grain | Purpose |
+| Table | Grain / purpose | 3NF justification |
 |---|---|---|
-| `RIDERS` | One row per anonymised rider ID | Stores source rider identifiers once |
-| `SOURCE_GROUP` | One row per study group | Lookup for phase, powertrain, control role and date range |
-| `DAILY_OPERATIONS` | One row per rider, source group and date | Stores daily activity, revenue and group-specific costs |
-| `MAINTENANCE_TYPE` | One row per maintenance category | Lookup for maintenance event categories |
-| `MAINTENANCE_EVENTS` | One row per manually recorded maintenance event | Optional operational detail; not loaded from the source dataset |
-| `AUDIT_LOG` | One row per daily-operation change | Stores trigger-generated change summaries |
-| `STG_DAILY_BASELINE_FUEL` | One row per baseline-fuel CSV record | Raw text staging |
-| `STG_DAILY_TRANSITION_FUEL` | One row per transition-control CSV record | Raw text staging |
-| `STG_DAILY_TRANSITION_ELECTRIC` | One row per transition-electric CSV record | Raw text staging |
+| `RIDERS` | One row per anonymised source rider | Stores rider identity once; removes the partial dependency `user_id → rider attributes` |
+| `SOURCE_GROUP` | One row per study group | Removes the transitive dependency `group_code → study_phase, powertrain, control_role, start_date, end_date` |
+| `DAILY_OPERATIONS` | One row per rider, group and date | Daily facts depend on the full key; powertrain-specific measures are nullable and mutually exclusive |
+| `MAINTENANCE_TYPE` | One row per maintenance category | Removes the transitive dependency `type_code → type_name, description` |
+| `MAINTENANCE_EVENTS` | Optional manually entered event | Separates event detail from the daily maintenance aggregate |
+| `AUDIT_LOG` | One row per daily-row change | Standalone governance table used by the optional original `03_sql/` trigger; no foreign key by design |
+| `STG_DAILY_*` | One row per raw CSV record | Text-only load tables; no business constraints so no source row is rejected during import |
 
-**Relationships (crow's-foot):** `SOURCE_GROUP` 1 : 0..* `DAILY_OPERATIONS`; `RIDERS` 1 : 0..* `DAILY_OPERATIONS`; `RIDERS` 1 : 0..* `MAINTENANCE_EVENTS`; `MAINTENANCE_TYPE` 1 : 0..* `MAINTENANCE_EVENTS`. `AUDIT_LOG` has no foreign key by design.
+## 2. Physical columns
 
-## 2. `RIDERS`
+### 2.1 `RIDERS`
 
-| Column | Logical type | Required | Key | Source / rule |
+| Column | Data type | Null? | Constraint | Why / description |
 |---|---|---|---|---|
-| `RIDER_ID` | Identifier | Yes | PK | Generated surrogate key |
-| `RIDER_CODE` | Text | Yes | UK | Trimmed source `user_id` |
-| `CREATED_AT` | Timestamp | Yes | — | Record creation time |
+| `RIDER_ID` | `NUMBER` identity | No | `PK_RIDERS`, `NN_RIDERS_ID` | Surrogate key; generated so source codes never have to be updated |
+| `RIDER_CODE` | `VARCHAR2(50)` | No | `UQ_RIDERS_CODE`, `NN_RIDERS_CODE` | Trimmed source `user_id`; unique across the three files |
+| `CREATED_AT` | `TIMESTAMP` | No | `DEFAULT SYSTIMESTAMP`, `NN_RIDERS_CREATED_AT` | Records when the rider row was inserted |
 
-`RIDER_CODE` is unique. The source has 119 distinct rider IDs; a rider may have records in more than one study group.
+### 2.2 `SOURCE_GROUP`
 
-## 3. `SOURCE_GROUP`
-
-| Column | Logical type | Required | Key | Source / rule |
+| Column | Data type | Null? | Constraint | Why / description |
 |---|---|---|---|---|
-| `GROUP_CODE` | Code | Yes | PK | `BASELINE_FUEL`, `TRANSITION_CONTROL_FUEL`, or `TRANSITION_TREATMENT_ELECTRIC` |
-| `GROUP_NAME` | Text | Yes | UK | Human-readable group name |
-| `STUDY_PHASE` | Text | Yes | — | `Baseline` or `Transition` |
-| `POWERTRAIN` | Text | Yes | — | `Fuel` or `Electric` |
-| `CONTROL_ROLE` | Text | Yes | — | `Baseline`, `Control` or `Treatment` |
-| `START_DATE` | Date | Yes | — | First operating date recorded for the group |
-| `END_DATE` | Date | Yes | — | Last operating date recorded for the group |
+| `GROUP_CODE` | `VARCHAR2(40)` | No | `PK_SOURCE_GROUP`, `NN_SOURCE_GROUP_CODE` | Stable code assigned from the source file name |
+| `GROUP_NAME` | `VARCHAR2(60)` | No | `UQ_SOURCE_GROUP_NAME`, `NN_SOURCE_GROUP_NAME` | Human-readable unique label for reports |
+| `STUDY_PHASE` | `VARCHAR2(20)` | No | `CK_SOURCE_GROUP_PHASE` | Limited to `Baseline` or `Transition` |
+| `POWERTRAIN` | `VARCHAR2(20)` | No | `CK_SOURCE_GROUP_POWERTRAIN` | Limited to `Fuel` or `Electric` |
+| `CONTROL_ROLE` | `VARCHAR2(20)` | No | `CK_SOURCE_GROUP_ROLE` | Limited to `Baseline`, `Control` or `Treatment` |
+| `START_DATE` | `DATE` | No | `NN_SOURCE_GROUP_START_DATE`, `CK_SOURCE_GROUP_DATES` | First operating date in the group |
+| `END_DATE` | `DATE` | No | `NN_SOURCE_GROUP_END_DATE`, `CK_SOURCE_GROUP_DATES` | Last operating date; must be on or after `START_DATE` |
 
-Three rows are seeded before daily data is loaded: baseline fuel (13–26 Nov 2023), transition-control fuel and transition-treatment electric (10–21 Dec 2023). This table removes the transitive dependency `group_code → study_phase, powertrain, control_role, start_date, end_date`.
+### 2.3 `DAILY_OPERATIONS`
 
-## 4. `DAILY_OPERATIONS`
-
-| Column | Logical type | Required | Key | Source / rule |
+| Column | Data type | Null? | Constraint | Why / description |
 |---|---|---|---|---|
-| `DAILY_ID` | Identifier | Yes | PK | Generated surrogate key |
-| `RIDER_ID` | Identifier | Yes | FK | `RIDERS.RIDER_ID` |
-| `SOURCE_GROUP` | Code | Yes | FK, UK part | `SOURCE_GROUP.GROUP_CODE`; assigned from the staging table |
-| `OPERATING_DATE` | Date | Yes | UK part | Source `date`, parsed as `YYYY-MM-DD` |
-| `DISTANCE_KM` | Numeric | No | — | Daily distance, km |
-| `DURATION_MIN` | Numeric | No | — | Daily duration, minutes |
-| `IDLE_TIME_MIN` | Numeric | No | — | Daily momentary-stop time, minutes |
-| `REVENUE_KES` | Numeric | No | — | Daily revenue; blank stays `NULL` |
-| `MAINTENANCE_KES` | Numeric | No | — | Daily maintenance total; blank stays `NULL` |
-| `FUEL_COST_KES` | Numeric | No | — | Fuel groups only |
-| `FUEL_UNIT_COST_KES_PER_L` | Numeric | No | — | Fuel groups only, KES/litre |
-| `FUEL_AMOUNT_L` | Numeric | No | — | Fuel groups only, litres |
-| `BATTERY_SWAP_COST_KES` | Numeric | No | — | Electric group only |
-| `KWH_CHARGING` | Numeric | No | — | Electric group only, kWh |
-| `CREATED_AT` | Timestamp | Yes | — | Record creation time |
+| `DAILY_ID` | `NUMBER` identity | No | `PK_DAILY_OPERATIONS`, `NN_DAILY_ID` | Surrogate key for one rider/group/day fact |
+| `RIDER_ID` | `NUMBER` | No | `FK_DAILY_RIDERS`, `NN_DAILY_RIDER_ID` | Parent rider; NO ACTION protects financial history |
+| `SOURCE_GROUP` | `VARCHAR2(40)` | No | `FK_DAILY_SOURCE_GROUP`, `NN_DAILY_SOURCE_GROUP` | Parent study group; NO ACTION keeps group history |
+| `OPERATING_DATE` | `DATE` | No | `UQ_DAILY_GROUP_DATE`, `NN_DAILY_OPERATING_DATE` | Source `date` parsed as `YYYY-MM-DD` |
+| `DISTANCE_KM` | `NUMBER(12,3)` | Yes | `CK_DAILY_DISTANCE` | Daily distance; blank source stays `NULL` |
+| `DURATION_MIN` | `NUMBER(10,2)` | Yes | `CK_DAILY_DURATION` | Daily travel time |
+| `IDLE_TIME_MIN` | `NUMBER(10,2)` | Yes | `CK_DAILY_IDLE` | Daily momentary-stop time |
+| `REVENUE_KES` | `NUMBER(14,2)` | Yes | `CK_DAILY_REVENUE` | Daily income; never defaulted to zero |
+| `MAINTENANCE_KES` | `NUMBER(14,2)` | Yes | `CK_DAILY_MAINTENANCE` | Daily maintenance aggregate, not an event |
+| `FUEL_COST_KES` | `NUMBER(14,2)` | Yes | `CK_DAILY_GROUP_COSTS`, `CK_DAILY_FUEL_COST` | Fuel groups only; must be `NULL` for electric rows |
+| `FUEL_UNIT_COST_KES_PER_L` | `NUMBER(10,2)` | Yes | `CK_DAILY_GROUP_COSTS`, `CK_DAILY_FUEL_UNIT` | Fuel price per litre; fuel groups only |
+| `FUEL_AMOUNT_L` | `NUMBER(12,3)` | Yes | `CK_DAILY_GROUP_COSTS`, `CK_DAILY_FUEL_AMOUNT` | Litres used; fuel groups only |
+| `BATTERY_SWAP_COST_KES` | `NUMBER(14,2)` | Yes | `CK_DAILY_GROUP_COSTS`, `CK_DAILY_BATTERY_COST` | Electric group only; must be `NULL` for fuel rows |
+| `KWH_CHARGING` | `NUMBER(12,3)` | Yes | `CK_DAILY_GROUP_COSTS`, `CK_DAILY_KWH` | Energy charged; electric group only |
+| `CREATED_AT` | `TIMESTAMP` | No | `DEFAULT SYSTIMESTAMP`, `NN_DAILY_CREATED_AT` | Records when the daily row was inserted |
 
-**Keys and constraints**
+`UQ_DAILY_GROUP_DATE` on `(RIDER_ID, SOURCE_GROUP, OPERATING_DATE)` is the business key. `CK_DAILY_GROUP_COSTS` enforces the mutually exclusive fuel/electric measure sets.
 
-- Unique `(RIDER_ID, SOURCE_GROUP, OPERATING_DATE)`.
-- `SOURCE_GROUP` must exist in `SOURCE_GROUP`.
-- Fuel groups cannot contain electric-only cost/charging fields; the electric group cannot contain fuel-only fields.
-- Numeric measures must be non-negative when present.
+### 2.4 `MAINTENANCE_TYPE`
 
-**Derived measures**
-
-`V_DAILY_PERFORMANCE` calculates total cost and profit. Profit is `NULL` unless revenue, maintenance, and the applicable energy cost (fuel or battery swap) are all present. Profit-per-kilometre is also `NULL` when the required financial inputs are incomplete or distance is zero.
-
-`PKG_MOTOTRACK.CALCULATE_PROFIT` and `GET_TOTAL_PROFIT` sum profit only across financially complete days and return `NULL` when there are no complete days to sum.
-
-## 5. `MAINTENANCE_TYPE`
-
-| Column | Logical type | Required | Key | Source / rule |
+| Column | Data type | Null? | Constraint | Why / description |
 |---|---|---|---|---|
-| `TYPE_CODE` | Code | Yes | PK | Short category code (for example `OIL`, `TYRE`, `BRAKE`, `ENGINE`, `OTHER`) |
-| `TYPE_NAME` | Text | Yes | UK | Category name |
-| `DESCRIPTION` | Text | No | — | Optional detail |
+| `TYPE_CODE` | `VARCHAR2(20)` | No | `PK_MAINTENANCE_TYPE`, `NN_MAINTENANCE_TYPE_CODE` | Short stable category code |
+| `TYPE_NAME` | `VARCHAR2(60)` | No | `UQ_MAINTENANCE_TYPE_NAME`, `NN_MAINTENANCE_TYPE_NAME` | Unique readable category name |
+| `DESCRIPTION` | `VARCHAR2(200)` | Yes | — | Optional explanation of the category |
 
-Reference list for maintenance events. This table removes the transitive dependency `type_code → type_name`.
+### 2.5 `MAINTENANCE_EVENTS`
 
-## 6. `MAINTENANCE_EVENTS`
-
-| Column | Logical type | Required | Key | Source / rule |
+| Column | Data type | Null? | Constraint | Why / description |
 |---|---|---|---|---|
-| `MAINTENANCE_EVENT_ID` | Identifier | Yes | PK | Generated surrogate key |
-| `RIDER_ID` | Identifier | Yes | FK | `RIDERS.RIDER_ID` |
-| `MAINTENANCE_DATE` | Date | Yes | — | Manually recorded event date |
-| `MAINTENANCE_TYPE` | Code | Yes | FK | `MAINTENANCE_TYPE.TYPE_CODE` |
-| `DESCRIPTION` | Text | No | — | Free text |
-| `AMOUNT_KES` | Numeric | Yes | — | Non-negative event amount |
-| `ODOMETER_KM` | Numeric | No | — | Non-negative when present |
-| `RECORDED_AT` | Timestamp | Yes | — | Record creation time |
+| `MAINTENANCE_EVENT_ID` | `NUMBER` identity | No | `PK_MAINTENANCE_EVENTS`, `NN_MAINTENANCE_EVENT_ID` | Surrogate key for an optional event |
+| `RIDER_ID` | `NUMBER` | No | `FK_MAINTENANCE_RIDERS`, `NN_MAINTENANCE_RIDER_ID` | Parent rider; ON DELETE CASCADE |
+| `MAINTENANCE_DATE` | `DATE` | No | `NN_MAINTENANCE_DATE` | Date the event was recorded |
+| `MAINTENANCE_TYPE` | `VARCHAR2(20)` | Yes | `FK_MAINTENANCE_EVENT_TYPE` | Parent category; nullable so ON DELETE SET NULL is possible |
+| `DESCRIPTION` | `VARCHAR2(500)` | Yes | — | Optional free text |
+| `AMOUNT_KES` | `NUMBER(14,2)` | No | `NN_MAINTENANCE_AMOUNT`, `CK_MAINTENANCE_AMOUNT` | Non-negative event cost |
+| `ODOMETER_KM` | `NUMBER(12,3)` | Yes | `CK_MAINTENANCE_ODOMETER` | Non-negative when present |
+| `RECORDED_AT` | `TIMESTAMP` | No | `DEFAULT SYSTIMESTAMP`, `NN_MAINTENANCE_RECORDED_AT` | Records when the event was entered |
 
-This optional table is for separately entered events. The source dataset has only a daily maintenance aggregate; do not copy it here or add it twice to profit.
+### 2.6 `AUDIT_LOG`
 
-## 7. `AUDIT_LOG`
-
-| Column | Logical type | Required | Key | Source / rule |
+| Column | Data type | Null? | Constraint | Why / description |
 |---|---|---|---|---|
-| `AUDIT_ID` | Identifier | Yes | PK | Generated surrogate key |
-| `TABLE_NAME` | Text | Yes | — | Audited table |
-| `RECORD_KEY` | Text | No | — | Rider, source group and date |
-| `ACTION_TYPE` | Code | Yes | — | `INSERT`, `UPDATE` or `DELETE` |
-| `CHANGED_BY` | Text | Yes | — | Session user |
-| `CHANGED_AT` | Timestamp | Yes | — | Change time |
-| `OLD_SUMMARY` | Text | No | — | Selected values before change |
-| `NEW_SUMMARY` | Text | No | — | Selected values after change |
+| `AUDIT_ID` | `NUMBER` identity | No | `PK_AUDIT_LOG`, `NN_AUDIT_ID` | Surrogate key for an audit entry |
+| `TABLE_NAME` | `VARCHAR2(30)` | No | `NN_AUDIT_TABLE_NAME` | Audited table name |
+| `RECORD_KEY` | `VARCHAR2(150)` | Yes | — | Rider, group and date of the changed row |
+| `ACTION_TYPE` | `VARCHAR2(10)` | No | `NN_AUDIT_ACTION_TYPE`, `CK_AUDIT_ACTION_TYPE` | Limited to `INSERT`, `UPDATE` or `DELETE` |
+| `CHANGED_BY` | `VARCHAR2(128)` | No | `NN_AUDIT_CHANGED_BY` | Session user from `SYS_CONTEXT` |
+| `CHANGED_AT` | `TIMESTAMP` | No | `DEFAULT SYSTIMESTAMP`, `NN_AUDIT_CHANGED_AT` | Change time |
+| `OLD_SUMMARY` | `VARCHAR2(1000)` | Yes | — | Selected values before the change |
+| `NEW_SUMMARY` | `VARCHAR2(1000)` | Yes | — | Selected values after the change |
 
-Populated by `TRG_DAILY_OPERATIONS_AUDIT`. No foreign key by design.
+### 2.7 Staging tables
 
-## 8. Staging tables
-
-All staging columns are text so blank cells can be converted to `NULL` without being mistaken for zero. In SQL Developer, import each CSV into its matching table; map source `user_id` to `RIDER_CODE` and source `date` to `OPERATING_DATE`.
+All staging columns are `VARCHAR2(50)` except `OPERATING_DATE`, which is `VARCHAR2(30)`. They have no constraints, so blank cells and bad values cannot reject a row during import.
 
 | Staging table | Columns after rider/date mapping |
 |---|---|
@@ -131,24 +108,106 @@ All staging columns are text so blank cells can be converted to `NULL` without b
 | `STG_DAILY_TRANSITION_FUEL` | `RIDER_CODE`, `OPERATING_DATE`, `DISTANCE_KM`, `DURATION_MIN`, `IDLE_TIME_MIN`, `REVENUE_KES`, `MAINTENANCE_KES`, `FUEL_COST_KES`, `FUEL_UNIT_COST_KES_PER_L`, `FUEL_AMOUNT_L` |
 | `STG_DAILY_TRANSITION_ELECTRIC` | `RIDER_CODE`, `OPERATING_DATE`, `DISTANCE_KM`, `DURATION_MIN`, `IDLE_TIME_MIN`, `REVENUE_KES`, `MAINTENANCE_KES`, `BATTERY_SWAP_COST_KES`, `KWH_CHARGING` |
 
-## 9. Load rules
+## 3. Constraint naming convention
 
-| Rule | Implementation |
-|---|---|
-| Seed study groups | Insert the three `SOURCE_GROUP` rows before daily loading |
-| Assign source group | Loader maps each staging table to its fixed group code |
-| Trim text and convert blanks to `NULL` | Empty strings become `NULL` |
-| Parse source dates | Convert `YYYY-MM-DD` text to a date |
-| Convert measures | Convert numeric text to numbers |
-| Deduplicate riders | Merge on `RIDER_CODE` |
-| Upsert daily rows | Merge on `(RIDER_ID, SOURCE_GROUP, OPERATING_DATE)` |
-| Re-runnable load | Repeated runs update matching records rather than duplicate them |
+| Type | Prefix | Example |
+|---|---|---|
+| Primary key | `pk_<table>` | `pk_daily_operations` |
+| Foreign key | `fk_<child>_<parent>` | `fk_daily_riders` |
+| Unique | `uq_<table>_<column>` | `uq_riders_code` |
+| Check | `ck_<table>_<column>` | `ck_daily_revenue` |
+| Not null | `nn_<table>_<column>` | `nn_daily_revenue` |
+| Index | `idx_<table>_<column>` | `idx_daily_source_group` |
+| View | `vw_<purpose>` / `v_<purpose>` | `v_daily_totals` |
+
+All business constraints are named; the output of `08_constraint_tests.sql` and `10_validation.sql` must show `ENABLED` and `VALIDATED`.
+
+## 4. Referential actions
+
+### 4.1 Rule table (assignment format)
+
+| Rule | Oracle support | What happens when the parent changes | When and why to apply it |
+|---|---|---|---|
+| `ON DELETE CASCADE` | Supported | When a parent row is deleted, Oracle automatically deletes all matching child rows in the same statement/transaction. | Use when child rows have no meaning without the parent. In MotoTrack, `MAINTENANCE_EVENTS` is removed with its rider because an event detail cannot exist without the rider. |
+| `ON DELETE SET NULL` | Supported (FK column must be nullable) | When a parent row is deleted, Oracle sets the child FK column to `NULL` but keeps the child row. | Use when the child record should survive but its optional parent reference is no longer valid. In MotoTrack, deleting a maintenance type clears `MAINTENANCE_EVENTS.MAINTENANCE_TYPE` so event history remains. |
+| `NO ACTION` / `RESTRICT` | `NO ACTION` is Oracle's default (no clause written). The `RESTRICT` keyword is not supported in Oracle; it exists in MySQL and PostgreSQL. | Oracle prevents deletion/update of the parent row if matching child rows exist; the delete is rejected with an integrity error. | Use when child history must be preserved and parent removal would break business meaning. In MotoTrack, riders/groups with `DAILY_OPERATIONS` cannot be deleted because financial history must never be lost. |
+| `ON UPDATE CASCADE` | Not supported in Oracle (available in MySQL, PostgreSQL, SQL Server) | Oracle does not cascade parent key updates to child rows. Updating a referenced key requires manual handling and will fail if child rows still reference the old value. | Avoid updating primary/business keys. Use stable surrogate identity keys; if a business code must change, update parent and child rows explicitly in one controlled transaction. |
+
+### 4.2 Project foreign-key decision table
+
+| Foreign key name | Child table / column | Parent table / column | Rule chosen | Why this rule |
+|---|---|---|---|---|
+| `FK_DAILY_RIDERS` | `DAILY_OPERATIONS.RIDER_ID` | `RIDERS.RIDER_ID` | `NO ACTION` (Oracle default) | Daily financial history must never lose its rider; delete is rejected while daily rows exist. |
+| `FK_DAILY_SOURCE_GROUP` | `DAILY_OPERATIONS.SOURCE_GROUP` | `SOURCE_GROUP.GROUP_CODE` | `NO ACTION` (Oracle default) | Group codes describe historical study phase and must not be deleted from loaded facts. |
+| `FK_MAINTENANCE_RIDERS` | `MAINTENANCE_EVENTS.RIDER_ID` | `RIDERS.RIDER_ID` | `ON DELETE CASCADE` | An event detail cannot exist without its rider, so removing a rider removes optional events. |
+| `FK_MAINTENANCE_EVENT_TYPE` | `MAINTENANCE_EVENTS.MAINTENANCE_TYPE` | `MAINTENANCE_TYPE.TYPE_CODE` | `ON DELETE SET NULL` | An event may survive the removal of a category; the optional category is cleared instead of deleting the event. |
+
+Oracle supports `ON DELETE CASCADE` and `ON DELETE SET NULL`. `NO ACTION` is the default when no `ON DELETE` clause is written. Oracle does not support a `RESTRICT` keyword and does not support `ON UPDATE CASCADE`.
+
+## 5. Indexes
+
+| Index | Column(s) | Justification |
+|---|---|---|
+| `PK_*` constraint indexes | Primary keys | Oracle enforces uniqueness and is stored in `MOTOTRACK_IDX` |
+| `UQ_*` constraint indexes | Unique business keys | Enforces unique rider codes, group names, daily keys and type names |
+| `IDX_DAILY_OPERATIONS_RIDER_ID` | `DAILY_OPERATIONS(RIDER_ID)` | Indexes the rider FK used by rider joins |
+| `IDX_DAILY_SOURCE_GROUP` | `DAILY_OPERATIONS(SOURCE_GROUP)` | Indexes the group FK used by every group comparison |
+| `IDX_MAINT_EVENTS_RIDER_ID` | `MAINTENANCE_EVENTS(RIDER_ID)` | Indexes the rider FK used when listing events for one rider |
+| `IDX_MAINT_EVENTS_TYPE` | `MAINTENANCE_EVENTS(MAINTENANCE_TYPE)` | Indexes the FK used by the `ON DELETE SET NULL` lookup |
+| `IDX_DAILY_GROUP_DATE_ACTIVITY` | `DAILY_OPERATIONS(SOURCE_GROUP, OPERATING_DATE, RIDER_ID)` | Composite index for group-and-date range reports; `03_indexes.sql` shows the plan before and after it is added |
+| `IDX_RIDERS_CODE_UPPER` | `RIDERS(UPPER(RIDER_CODE))` | Function-based index for case-insensitive rider-code lookup |
+
+## 6. Views
+
+| View | Type | Purpose |
+|---|---|---|
+| `V_DAILY_PERFORMANCE` | Reporting join | Joins riders to daily facts and derives total cost, profit and per-kilometre measures |
+| `V_RIDER_SUMMARY` | `GROUP BY` summary | Totals active days and profit per rider and group |
+| `V_DAILY_TOTALS` | `GROUP BY` summary, `WITH READ ONLY` | Safe daily group totals; read-only prevents report users from changing source facts |
+| `V_MAINTENANCE_SUMMARY` | `GROUP BY` summary, `WITH READ ONLY` | Summarises optional maintenance events per rider |
+
+Each view is queried in `04_views.sql`, and the results are captured as Phase IV evidence.
+
+## 7. Key updates in Oracle
+
+`ON UPDATE CASCADE` is not available in Oracle, so surrogate primary keys are identity values and are never updated. Business codes (`RIDER_CODE`, `GROUP_CODE`, `TYPE_CODE`) are stable source identifiers; a change is handled by updating the parent inside one explicit transaction and then updating child rows explicitly. `NO ACTION` prevents accidental parent deletion while historical child rows exist.
+
+## 8. Cleaning and load rules
+
+| Step | Script | Rule |
+|---|---|---|
+| Import | `05_staging_load.sql` | SQL*Loader skips the CSV header and loads every field as text |
+| Trim | `06_clean.sql` | `TRIM` all staging columns and report the number of rows changed |
+| Case variants | `06_clean.sql` | Apply `UPPER` to rider codes and report how many values changed |
+| Blanks | `06_clean.sql` | Convert blank text to `NULL`; never substitute zero |
+| Key fields | `06_clean.sql` | Remove rows with no rider code or date |
+| Duplicates | `06_clean.sql` | Remove exact duplicate rows with `ROW_NUMBER()` and report the count |
+| Format checks | `06_clean.sql` | Count invalid `YYYY-MM-DD` dates and non-numeric measures |
+| Parent load | `07_load_tables.sql` | Merge `SOURCE_GROUP`, `MAINTENANCE_TYPE`, then `RIDERS` before daily facts |
+| Fact load | `07_load_tables.sql` | Assign the group from the staging table and upsert on `(RIDER_ID, SOURCE_GROUP, OPERATING_DATE)` |
+| Re-run | `07_load_tables.sql` | Matching daily rows are updated, not duplicated |
+
+The clean source files are expected to produce zero for every remediation count in `06_clean.sql`; zero is the successful result and is recorded in the script output.
+
+## 9. Expected validation results
+
+| Check | Expected |
+|---|---:|
+| Baseline staging rows | 1,480 |
+| Transition-control staging rows | 1,150 |
+| Transition-electric staging rows | 88 |
+| `RIDERS` rows | 119 |
+| `SOURCE_GROUP` rows | 3 |
+| `MAINTENANCE_TYPE` rows | 5 |
+| `DAILY_OPERATIONS` rows | 2,718 |
+| Orphans, duplicate daily keys, invalid fuel/electric splits | 0 |
+| Constraints | `ENABLED` and `VALIDATED` |
 
 ## 10. Scope and assumptions
 
 1. The fact grain is one rider/group/day; individual trips are not loaded.
-2. The original daily files do not contain `trip_count`; no count is inferred from trip data.
-3. Missing source values remain `NULL`; profit requires complete revenue and applicable cost inputs.
-4. The same rider can appear in multiple groups; `SOURCE_GROUP` is part of the daily unique key.
-5. Revenue and maintenance are daily values, not per-trip fares or individual events.
-6. The optional maintenance-event table is separate from the source daily maintenance aggregate.
+2. The source files do not contain `trip_count`; no count is inferred.
+3. Missing financial values remain `NULL`; profit is calculated only on financially complete days.
+4. The same rider can appear in several groups, so `SOURCE_GROUP` is part of the daily key.
+5. Daily maintenance is an aggregate and is never copied into `MAINTENANCE_EVENTS`.
+6. `AUDIT_LOG` is used by the optional original `03_sql/` audit trigger and has no foreign key by design.

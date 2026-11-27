@@ -1,4 +1,4 @@
--- Author: Irakiza Blaise
+-- Name: Irakiza Blaise
 -- Student ID: 29289
 -- Group: I
 -- Project: MotoTrack
