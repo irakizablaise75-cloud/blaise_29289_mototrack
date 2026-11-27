@@ -45,4 +45,5 @@
 | Screenshots show the PDB name | Capture the result of every Phase IV test under `screenshots/07_phase4/` with the PDB name visible in the output |
 
 - [ ] Final documentation and presentation completed.
-- [x] All code committed to GitHub.
+- [x] All required Phase IV code committed to GitHub.
+- [ ] Original `03_sql/` working scripts and root PDFs are corrected but not staged for commit.

@@ -24,3 +24,9 @@ Every screenshot must clearly show the PDB name:
 
 Run the scripts while connected as `BLAISE_ADMIN` to the PDB. If a script output contains
 `I_29289_BLAISE_MOTOTRACK_DB`, the PDB-name requirement is visibly satisfied.
+
+The execution-plan evidence was captured from `database/ddl/03_indexes.sql`, which drops the
+project indexes before the BEFORE plan so the comparison works on repeated runs. The BEFORE
+plan is `TABLE ACCESS FULL` (plan hash `4155330671`, cost 11); the AFTER plan is
+`INDEX RANGE SCAN` on `IDX_DAILY_SOURCE_GROUP` (plan hash `2110853513`, cost 3). Re-run
+`03_indexes.sql` to refresh both screenshots if the schema or data changes.

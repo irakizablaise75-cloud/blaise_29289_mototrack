@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1100" viewBox="0 0 1600 1100" role="img" aria-labelledby="title description">
   <title id="title">MotoTrack daily-data entity relationship diagram (crow's-foot notation)</title>
-  <desc id="description">Physical Phase IV MotoTrack schema in crow's-foot notation: riders, source groups, daily operations across three study groups, maintenance types, optional maintenance events, audit log, and three staging tables. Delete rules are labelled on every relationship: NO ACTION for daily facts, CASCADE for rider events, and SET NULL for event category.</desc>
+  <desc id="description">Physical Phase IV MotoTrack schema in crow's-foot notation: riders, source groups, daily operations across three study groups, maintenance types, optional maintenance events, audit log, and three staging tables. PK, FK, UQ and CK markers identify key and check-constrained columns. Delete rules are labelled on every relationship: NO ACTION for daily facts, CASCADE for rider events, and SET NULL for event category.</desc>
   <defs>
     <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
       <path d="M1 1 L11 6 L1 11 Z" fill="#64748b"/>
@@ -31,7 +31,7 @@
   <rect class="entity-title" x="60" y="150" width="300" height="48"/>
   <text class="entity-name" x="80" y="181">RIDERS</text>
   <text class="field" x="80" y="228">PK  rider_id</text>
-  <text class="field" x="80" y="258">UK  rider_code</text>
+  <text class="field" x="80" y="258">UQ  rider_code</text>
   <text class="field" x="80" y="288">created_at</text>
 
   <!-- SOURCE_GROUP -->
@@ -39,17 +39,17 @@
   <rect class="entity-title" x="60" y="360" width="300" height="48"/>
   <text class="entity-name" x="80" y="391">SOURCE_GROUP</text>
   <text class="field" x="80" y="438">PK  group_code</text>
-  <text class="field" x="80" y="466">UK  group_name</text>
-  <text class="field" x="80" y="494">study_phase · powertrain</text>
-  <text class="field" x="80" y="522">control_role</text>
-  <text class="field" x="80" y="550">start_date · end_date</text>
+  <text class="field" x="80" y="466">UQ  group_name</text>
+  <text class="field" x="80" y="494">CK  study_phase · CK powertrain</text>
+  <text class="field" x="80" y="522">CK  control_role</text>
+  <text class="field" x="80" y="550">CK  start_date · CK end_date</text>
 
   <!-- MAINTENANCE_TYPE -->
   <rect class="entity" x="60" y="620" width="300" height="160"/>
   <rect class="entity-title" x="60" y="620" width="300" height="48"/>
   <text class="entity-name" x="80" y="651">MAINTENANCE_TYPE</text>
   <text class="field" x="80" y="696">PK  type_code</text>
-  <text class="field" x="80" y="724">UK  type_name</text>
+  <text class="field" x="80" y="724">UQ  type_name</text>
   <text class="field" x="80" y="752">description</text>
 
   <!-- DAILY_OPERATIONS -->
@@ -58,33 +58,34 @@
   <text class="entity-name" x="540" y="171">DAILY_OPERATIONS</text>
   <text class="field" x="545" y="218">PK  daily_id</text>
   <text class="field" x="545" y="246">FK  rider_id → RIDERS.rider_id</text>
-  <text class="field" x="545" y="274">FK  source_group → SOURCE_GROUP.group_code</text>
-  <text class="field" x="545" y="302">UK  (rider_id, source_group, operating_date)</text>
-  <text class="field" x="545" y="340">operating_date · distance_km</text>
-  <text class="field" x="545" y="368">duration_min · idle_time_min</text>
-  <text class="field" x="545" y="396">revenue_kes · maintenance_kes</text>
-  <text class="field" x="545" y="434">Fuel groups: fuel_cost_kes · fuel_unit_cost_kes_per_l</text>
-  <text class="field" x="565" y="462">fuel_amount_l</text>
-  <text class="field" x="545" y="490">Electric group: battery_swap_cost_kes · kwh_charging</text>
+  <text class="field" x="545" y="274">FK  source_group → SOURCE_GROUP.group_code (CK)</text>
+  <text class="field" x="545" y="302">UQ  (rider_id, source_group, operating_date)</text>
+  <text class="field" x="545" y="340">operating_date · CK distance_km</text>
+  <text class="field" x="545" y="368">CK  duration_min · CK idle_time_min</text>
+  <text class="field" x="545" y="396">CK  revenue_kes · CK maintenance_kes</text>
+  <text class="field" x="545" y="434">Fuel: CK fuel_cost_kes · CK fuel_unit_cost_kes_per_l</text>
+  <text class="field" x="565" y="462">CK  fuel_amount_l</text>
+  <text class="field" x="545" y="490">Electric: CK battery_swap_cost_kes · CK kwh_charging</text>
   <text class="field" x="545" y="528">created_at</text>
   <text class="note" x="545" y="580">Profit is derived only when revenue and applicable cost inputs</text>
   <text class="note" x="545" y="602">are complete; source blanks remain NULL.</text>
 
   <!-- MAINTENANCE_EVENTS -->
-  <rect class="entity" x="520" y="720" width="560" height="180"/>
+  <rect class="entity" x="520" y="720" width="560" height="210"/>
   <rect class="entity-title" x="520" y="720" width="560" height="48"/>
   <text class="entity-name" x="540" y="751">MAINTENANCE_EVENTS</text>
   <text class="field" x="545" y="796">PK  maintenance_event_id</text>
   <text class="field" x="545" y="822">FK  rider_id → RIDERS.rider_id</text>
   <text class="field" x="545" y="848">FK  maintenance_type → MAINTENANCE_TYPE.type_code</text>
-  <text class="field" x="545" y="874">maintenance_date · amount_kes · odometer_km</text>
+  <text class="field" x="545" y="874">maintenance_date · CK amount_kes</text>
+  <text class="field" x="545" y="900">CK  odometer_km · description · recorded_at</text>
 
   <!-- AUDIT_LOG -->
   <rect class="entity" x="520" y="940" width="560" height="130"/>
   <rect class="entity-title" x="520" y="940" width="560" height="48"/>
   <text class="entity-name" x="540" y="971">AUDIT_LOG</text>
-  <text class="field" x="545" y="1008">PK  audit_id · table_name · record_key · action_type</text>
-  <text class="field" x="545" y="1034">changed_by · changed_at · old_summary · new_summary</text>
+  <text class="field" x="545" y="1008">PK  audit_id · table_name · record_key</text>
+  <text class="field" x="545" y="1034">CK  action_type · changed_by · changed_at · old_summary · new_summary</text>
   <text class="note" x="545" y="1058">Standalone audit record; optional original 03_sql trigger, no FK.</text>
 
   <!-- STAGING -->
@@ -156,6 +157,7 @@
   <path class="relation" d="M240 1082 H300"/>
   <path class="crowsfoot" d="M288 1082 L300 1073 M288 1082 L300 1082 M288 1082 L300 1091"/>
   <text class="legend" x="312" y="1088">= many (crow's foot)</text>
+  <text class="legend" x="60" y="1056">PK = primary key · FK = foreign key · UQ = unique · CK = check</text>
   <text class="subtitle" x="760" y="1088">Delete rules are labelled on each relationship.</text>
   <text class="subtitle" x="1100" y="1060">No TRIPS table or trip count is loaded.</text>
 </svg>

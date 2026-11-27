@@ -96,7 +96,7 @@ After all three imports succeed, run `database/run_phase4.sql` from the reposito
 | 8 | `database/tests/10_validation.sql` | Row counts, orphans, constraint status and report checks |
 | 9 | `queries/test_queries.sql` | Join, `GROUP BY`, subquery and view tests |
 
-The earlier scripts under `03_sql/` remain as the original Phase IV working set; the `database/` and `queries/` folders are the submission copies required by the exam. The normalized load is re-runnable after the staging data is imported. Before re-importing any CSV, truncate its matching staging table to avoid appending duplicate staging rows. Expected results are 1,480 baseline rows, 1,150 transition-control rows, 88 electric rows, 119 riders and 2,718 daily rows.
+The earlier scripts under `03_sql/` remain as the original Phase IV working set, but now use the same student headers, named constraints, tablespaces and read-only views as the submission copies; the `database/` and `queries/` folders are the copies required by the exam. The normalized load is re-runnable after the staging data is imported. Before re-importing any CSV, truncate its matching staging table to avoid appending duplicate staging rows. Expected results are 1,480 baseline rows, 1,150 transition-control rows, 88 electric rows, 119 riders and 2,718 daily rows.
 
 Capture screenshots of the script output, constraint status, referential-action tests, execution plans and view queries under `screenshots/07_phase4/`; each screenshot must show the PDB name. The design evidence is `docs/design/erd.png`, `docs/design/erd.svg` and the updated `docs/design/data_dictionary.md`.
 

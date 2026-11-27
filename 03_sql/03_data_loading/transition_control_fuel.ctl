@@ -1,3 +1,9 @@
+-- Name: Irakiza Blaise
+-- Student ID: 29289
+-- Group: I
+-- Project: MotoTrack
+-- Purpose: SQL*Loader control for the transition control fuel daily CSV.
+
 LOAD DATA
 OPTIONS (SKIP=1)
 CHARACTERSET UTF8

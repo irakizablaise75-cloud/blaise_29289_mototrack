@@ -100,7 +100,22 @@ This is the **physical** data dictionary for the Oracle implementation. Phase II
 
 ### 2.7 Staging tables
 
-All staging columns are `VARCHAR2(50)` except `OPERATING_DATE`, which is `VARCHAR2(30)`. They have no constraints, so blank cells and bad values cannot reject a row during import.
+All staging columns are `VARCHAR2(50)` except `OPERATING_DATE`, which is `VARCHAR2(30)`. They have no constraints, so blank cells and bad values cannot reject a row during import. Every column used by the three staging tables is defined below.
+
+| Column | Data type | Null? | Constraint | Why / description |
+|---|---|---|---|---|
+| `RIDER_CODE` | `VARCHAR2(50)` | Yes | — | Source `user_id` kept as text; trimmed and uppercased in `06_clean.sql` before it is matched to `RIDERS.RIDER_CODE`. |
+| `OPERATING_DATE` | `VARCHAR2(30)` | Yes | — | Raw `YYYY-MM-DD` text; type conversion happens with `TO_DATE` in `07_load_tables.sql`, so a bad date cannot reject the import. |
+| `DISTANCE_KM` | `VARCHAR2(50)` | Yes | — | Raw distance text; validated by regular expression in `06_clean.sql` and converted with `TO_NUMBER` on load. |
+| `DURATION_MIN` | `VARCHAR2(50)` | Yes | — | Raw duration text; converted with `TO_NUMBER` on load. |
+| `IDLE_TIME_MIN` | `VARCHAR2(50)` | Yes | — | Raw idle-time text; converted with `TO_NUMBER` on load. |
+| `REVENUE_KES` | `VARCHAR2(50)` | Yes | — | Raw income text; converted with `TO_NUMBER` on load and left `NULL` when the source cell is blank. |
+| `MAINTENANCE_KES` | `VARCHAR2(50)` | Yes | — | Raw maintenance-cost text; converted with `TO_NUMBER` on load. |
+| `FUEL_COST_KES` | `VARCHAR2(50)` | Yes | — | Fuel-only source field kept as text; source blanks become `NULL` in `DAILY_OPERATIONS`. |
+| `FUEL_UNIT_COST_KES_PER_L` | `VARCHAR2(50)` | Yes | — | Fuel-only unit-cost text; converted with `TO_NUMBER` for fuel groups only. |
+| `FUEL_AMOUNT_L` | `VARCHAR2(50)` | Yes | — | Fuel-only consumed-litres text; converted with `TO_NUMBER` for fuel groups only. |
+| `BATTERY_SWAP_COST_KES` | `VARCHAR2(50)` | Yes | — | Electric-only source field kept as text; converted with `TO_NUMBER` for the electric group only. |
+| `KWH_CHARGING` | `VARCHAR2(50)` | Yes | — | Electric-only charging text; converted with `TO_NUMBER` for the electric group only. |
 
 | Staging table | Columns after rider/date mapping |
 |---|---|
@@ -154,8 +169,10 @@ Oracle supports `ON DELETE CASCADE` and `ON DELETE SET NULL`. `NO ACTION` is the
 | `IDX_DAILY_SOURCE_GROUP` | `DAILY_OPERATIONS(SOURCE_GROUP)` | Indexes the group FK used by every group comparison |
 | `IDX_MAINT_EVENTS_RIDER_ID` | `MAINTENANCE_EVENTS(RIDER_ID)` | Indexes the rider FK used when listing events for one rider |
 | `IDX_MAINT_EVENTS_TYPE` | `MAINTENANCE_EVENTS(MAINTENANCE_TYPE)` | Indexes the FK used by the `ON DELETE SET NULL` lookup |
-| `IDX_DAILY_GROUP_DATE_ACTIVITY` | `DAILY_OPERATIONS(SOURCE_GROUP, OPERATING_DATE, RIDER_ID)` | Composite index for group-and-date range reports; `03_indexes.sql` shows the plan before and after it is added |
+| `IDX_DAILY_GROUP_DATE_ACTIVITY` | `DAILY_OPERATIONS(SOURCE_GROUP, OPERATING_DATE, RIDER_ID)` | Composite index for group-and-date range reports; its leading column also covers the group FK |
 | `IDX_RIDERS_CODE_UPPER` | `RIDERS(UPPER(RIDER_CODE))` | Function-based index for case-insensitive rider-code lookup |
+
+`03_indexes.sql` drops the six project indexes before capturing the BEFORE plan, so the comparison is valid on every run. For the 88-row electric-group query, the BEFORE plan is `TABLE ACCESS FULL` (cost 11, plan hash `4155330671`) and the AFTER plan is `INDEX RANGE SCAN` on `IDX_DAILY_SOURCE_GROUP` (cost 3, plan hash `2110853513`). The results are captured in `screenshots/07_phase4/05_execution_plan_before.png` and `06_execution_plan_after.png`.
 
 ## 6. Views
 
