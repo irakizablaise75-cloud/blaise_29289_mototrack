@@ -92,6 +92,7 @@ SELECT c.constraint_name, c.table_name, r.table_name AS parent_table,
             ELSE 'NO ACTION (Oracle default)' END AS delete_rule
 FROM user_constraints c
 JOIN user_constraints r ON r.constraint_name = c.r_constraint_name
+                       AND r.owner = c.owner
 WHERE c.constraint_type = 'R'
   AND c.table_name IN ('DAILY_OPERATIONS', 'MAINTENANCE_EVENTS')
 ORDER BY c.table_name, c.constraint_name;

@@ -125,7 +125,7 @@ WITH group_performance AS (
            SUM(p.profit_kes) AS profit_on_complete_days_kes
     FROM daily_operations d
     JOIN source_group g ON g.group_code = d.source_group
-    JOIN v_daily_performance p ON p.daily_id = d.daily_id
+    JOIN vw_daily_performance p ON p.daily_id = d.daily_id
     WHERE d.rider_id IN (SELECT rider_id FROM riders)
     GROUP BY g.group_name
 )

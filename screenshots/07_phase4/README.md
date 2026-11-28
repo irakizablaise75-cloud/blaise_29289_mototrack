@@ -30,3 +30,7 @@ project indexes before the BEFORE plan so the comparison works on repeated runs.
 plan is `TABLE ACCESS FULL` (plan hash `4155330671`, cost 11); the AFTER plan is
 `INDEX RANGE SCAN` on `IDX_DAILY_SOURCE_GROUP` (plan hash `2110853513`, cost 3). Re-run
 `03_indexes.sql` to refresh both screenshots if the schema or data changes.
+
+The submitted view scripts use the required `VW_` prefix. If `08_views.png` or
+`12_test_queries.png` was captured before the views were renamed from `V_` to `VW_`,
+re-run `database/ddl/04_views.sql` and `queries/test_queries.sql` and recapture those two screenshots.

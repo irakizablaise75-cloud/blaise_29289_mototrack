@@ -56,7 +56,7 @@ The original working set under `03_sql/` also contains these PL/SQL objects; the
 - Package `PKG_MOTOTRACK` with procedures, functions, a cursor, a record type, custom exceptions, and error handling (`03_sql/04_packages/`)
 - Functions `calculate_profit` and `get_total_profit`
 - Audit trigger `TRG_DAILY_OPERATIONS_AUDIT` (`03_sql/05_triggers/`)
-- SQL views `V_DAILY_PERFORMANCE`, `V_RIDER_SUMMARY`, `V_DAILY_TOTALS`, `V_MAINTENANCE_SUMMARY` (submission copy in `database/ddl/04_views.sql`)
+- SQL views `VW_DAILY_PERFORMANCE`, `VW_RIDER_SUMMARY`, `VW_DAILY_TOTALS`, `VW_MAINTENANCE_SUMMARY` (submission copy in `database/ddl/04_views.sql`)
 - Validation and demonstration queries under `03_sql/07_tests/` and `database/tests/`
 
 ## Phase III — Database Creation

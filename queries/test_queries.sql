@@ -29,7 +29,7 @@ ORDER BY source_group;
 
 PROMPT === Subquery: riders with above-average revenue days ===
 SELECT rider_code, source_group, operating_date, revenue_kes
-FROM v_daily_performance
+FROM vw_daily_performance
 WHERE revenue_kes > (
     SELECT AVG(revenue_kes) FROM daily_operations WHERE revenue_kes IS NOT NULL
 )
@@ -39,13 +39,13 @@ FETCH FIRST 20 ROWS ONLY;
 PROMPT === View: rider summary ===
 SELECT rider_code, source_group, active_days, financially_complete_days,
        profit_on_complete_days_kes
-FROM v_rider_summary
+FROM vw_rider_summary
 ORDER BY profit_on_complete_days_kes DESC
 FETCH FIRST 20 ROWS ONLY;
 
 PROMPT === View: daily totals for one group ===
 SELECT *
-FROM v_daily_totals
+FROM vw_daily_totals
 WHERE source_group = 'BASELINE_FUEL'
 ORDER BY operating_date
 FETCH FIRST 20 ROWS ONLY;

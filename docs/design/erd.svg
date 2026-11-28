@@ -14,6 +14,7 @@
       .entity-name { font-size: 20px; font-weight: 700; }
       .stage-title { font-size: 15px; font-weight: 700; }
       .field { font-size: 15px; }
+      .stage-field { font-size: 12px; fill: #334155; }
       .note { font-size: 14px; fill: #475569; }
       .relation { stroke: #334155; stroke-width: 2.5; fill: none; }
       .crowsfoot { stroke: #334155; stroke-width: 2.5; fill: none; }
@@ -42,7 +43,7 @@
   <text class="field" x="80" y="466">UQ  group_name</text>
   <text class="field" x="80" y="494">CK  study_phase · CK powertrain</text>
   <text class="field" x="80" y="522">CK  control_role</text>
-  <text class="field" x="80" y="550">CK  start_date · CK end_date</text>
+  <text class="field" x="80" y="550">CK  (start_date, end_date)</text>
 
   <!-- MAINTENANCE_TYPE -->
   <rect class="entity" x="60" y="620" width="300" height="160"/>
@@ -58,9 +59,9 @@
   <text class="entity-name" x="540" y="171">DAILY_OPERATIONS</text>
   <text class="field" x="545" y="218">PK  daily_id</text>
   <text class="field" x="545" y="246">FK  rider_id → RIDERS.rider_id</text>
-  <text class="field" x="545" y="274">FK  source_group → SOURCE_GROUP.group_code (CK)</text>
+  <text class="field" x="545" y="274">FK  source_group → SOURCE_GROUP.group_code · CK fuel/electric split</text>
   <text class="field" x="545" y="302">UQ  (rider_id, source_group, operating_date)</text>
-  <text class="field" x="545" y="340">operating_date · CK distance_km</text>
+  <text class="field" x="545" y="340">operating_date (UQ part) · CK distance_km</text>
   <text class="field" x="545" y="368">CK  duration_min · CK idle_time_min</text>
   <text class="field" x="545" y="396">CK  revenue_kes · CK maintenance_kes</text>
   <text class="field" x="545" y="434">Fuel: CK fuel_cost_kes · CK fuel_unit_cost_kes_per_l</text>
@@ -78,34 +79,43 @@
   <text class="field" x="545" y="822">FK  rider_id → RIDERS.rider_id</text>
   <text class="field" x="545" y="848">FK  maintenance_type → MAINTENANCE_TYPE.type_code</text>
   <text class="field" x="545" y="874">maintenance_date · CK amount_kes</text>
-  <text class="field" x="545" y="900">CK  odometer_km · description · recorded_at</text>
+  <text class="field" x="545" y="900">CK  odometer_km · description · DEFAULT recorded_at</text>
 
   <!-- AUDIT_LOG -->
   <rect class="entity" x="520" y="940" width="560" height="130"/>
   <rect class="entity-title" x="520" y="940" width="560" height="48"/>
   <text class="entity-name" x="540" y="971">AUDIT_LOG</text>
   <text class="field" x="545" y="1008">PK  audit_id · table_name · record_key</text>
-  <text class="field" x="545" y="1034">CK  action_type · changed_by · changed_at · old_summary · new_summary</text>
+  <text class="field" x="545" y="1034">CK  action_type · DEFAULT changed_at · old_summary · new_summary</text>
   <text class="note" x="545" y="1058">Standalone audit record; optional original 03_sql trigger, no FK.</text>
 
   <!-- STAGING -->
-  <rect class="entity" x="1140" y="140" width="400" height="150"/>
+  <rect class="entity" x="1140" y="140" width="400" height="190"/>
   <rect class="entity-title" x="1140" y="140" width="400" height="48"/>
   <text class="stage-title" x="1160" y="171">STG_DAILY_BASELINE_FUEL</text>
-  <text class="field" x="1160" y="218">Raw text staging · 1,480 rows</text>
-  <text class="note" x="1160" y="253">Source: baseline-fuel daily CSV</text>
+  <text class="stage-field" x="1160" y="212">rider_code · operating_date · distance_km</text>
+  <text class="stage-field" x="1160" y="230">duration_min · idle_time_min · revenue_kes</text>
+  <text class="stage-field" x="1160" y="248">maintenance_kes · fuel_cost_kes</text>
+  <text class="stage-field" x="1160" y="266">fuel_unit_cost_kes_per_l · fuel_amount_l</text>
+  <text class="note" x="1160" y="296">Source: baseline-fuel daily CSV · 1,480 rows</text>
 
-  <rect class="entity" x="1140" y="330" width="400" height="150"/>
+  <rect class="entity" x="1140" y="330" width="400" height="190"/>
   <rect class="entity-title" x="1140" y="330" width="400" height="48"/>
   <text class="stage-title" x="1160" y="361">STG_DAILY_TRANSITION_FUEL</text>
-  <text class="field" x="1160" y="408">Raw text staging · 1,150 rows</text>
-  <text class="note" x="1160" y="443">Source: transition-control daily CSV</text>
+  <text class="stage-field" x="1160" y="402">rider_code · operating_date · distance_km</text>
+  <text class="stage-field" x="1160" y="420">duration_min · idle_time_min · revenue_kes</text>
+  <text class="stage-field" x="1160" y="438">maintenance_kes · fuel_cost_kes</text>
+  <text class="stage-field" x="1160" y="456">fuel_unit_cost_kes_per_l · fuel_amount_l</text>
+  <text class="note" x="1160" y="486">Source: transition-control daily CSV · 1,150 rows</text>
 
-  <rect class="entity" x="1140" y="520" width="400" height="150"/>
+  <rect class="entity" x="1140" y="520" width="400" height="190"/>
   <rect class="entity-title" x="1140" y="520" width="400" height="48"/>
   <text class="stage-title" x="1160" y="551">STG_DAILY_TRANSITION_ELECTRIC</text>
-  <text class="field" x="1160" y="598">Raw text staging · 88 rows</text>
-  <text class="note" x="1160" y="633">Source: transition-treatment daily CSV</text>
+  <text class="stage-field" x="1160" y="592">rider_code · operating_date · distance_km</text>
+  <text class="stage-field" x="1160" y="610">duration_min · idle_time_min · revenue_kes</text>
+  <text class="stage-field" x="1160" y="628">maintenance_kes · battery_swap_cost_kes</text>
+  <text class="stage-field" x="1160" y="646">kwh_charging</text>
+  <text class="note" x="1160" y="676">Source: transition-treatment daily CSV · 88 rows</text>
 
   <!-- Relationship: SOURCE_GROUP 1 : 0..* DAILY_OPERATIONS -->
   <path class="relation" d="M360 460 H520"/>
@@ -124,13 +134,14 @@
   <text class="subtitle" x="392" y="285">has daily rows</text>
   <text class="subtitle" x="398" y="244">NO ACTION</text>
 
-  <!-- Relationship: MAINTENANCE_TYPE 1 : 0..* MAINTENANCE_EVENTS -->
+  <!-- Relationship: MAINTENANCE_TYPE 0..1 : 0..* MAINTENANCE_EVENTS (event type is optional) -->
   <path class="relation" d="M360 700 H430 V770 H520"/>
   <path class="crowsfoot" d="M372 692 V708"/>
   <path class="crowsfoot" d="M508 770 L520 761 M508 770 L520 770 M508 770 L520 779"/>
-  <text class="cardinality" x="394" y="688">1</text>
+  <text class="cardinality" x="386" y="688">0..1</text>
   <text class="cardinality" x="486" y="758">0..*</text>
   <text class="subtitle" x="398" y="714">ON DELETE SET NULL</text>
+  <text class="note" x="70" y="800">Each event has 0 or 1 type; each type has 0..* events.</text>
 
   <!-- Relationship: RIDERS 1 : 0..* MAINTENANCE_EVENTS -->
   <path class="relation" d="M60 260 H35 V850 H520"/>
@@ -145,6 +156,10 @@
   <path class="dataflow" d="M1140 405 H1110 V360 H1080" marker-end="url(#arrow)"/>
   <path class="dataflow" d="M1140 595 H1120 V420 H1080" marker-end="url(#arrow)"/>
   <text class="note" x="1088" y="712">CSV import</text>
+
+  <!-- M:N resolution note -->
+  <text class="note" x="60" y="840">Rider–group is a dated M:N relationship resolved by DAILY_OPERATIONS.</text>
+  <text class="note" x="60" y="862">Junction-style key: (rider_id, source_group, operating_date).</text>
 
   <!-- Optional dataflow: daily operations -> original audit trigger -->
   <path class="dataflow" d="M800 660 V940" marker-end="url(#arrow)"/>

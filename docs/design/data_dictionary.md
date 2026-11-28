@@ -20,6 +20,17 @@ This is the **physical** data dictionary for the Oracle implementation. Phase II
 | `AUDIT_LOG` | One row per daily-row change | Standalone governance table used by the optional original `03_sql/` trigger; no foreign key by design |
 | `STG_DAILY_*` | One row per raw CSV record | Text-only load tables; no business constraints so no source row is rejected during import |
 
+### 1.1 Key strategy
+
+| Table | Chosen PK | Type | Why this key | Alternative rejected |
+|---|---|---|---|---|
+| `RIDERS` | `RIDER_ID` | Surrogate identity | Source codes are anonymised text and can change; child facts stay stable | `RIDER_CODE` as PK would force key updates in child rows |
+| `SOURCE_GROUP` | `GROUP_CODE` | Natural/business code | Short, stable code derived from the source file name; no generated value needed | Numeric surrogate would add a lookup without improving clarity |
+| `DAILY_OPERATIONS` | `DAILY_ID` | Surrogate identity | One rider/group/day fact is identified by a business key, but a generated key avoids wide foreign keys | `(RIDER_ID, SOURCE_GROUP, OPERATING_DATE)` alone as PK is retained as `UQ` instead |
+| `MAINTENANCE_TYPE` | `TYPE_CODE` | Natural/business code | Stable category code such as `OIL` or `TYRE`; readable in reports | Surrogate ID would hide the meaningful category |
+| `MAINTENANCE_EVENTS` | `MAINTENANCE_EVENT_ID` | Surrogate identity | Events may share rider and date; a generated key identifies one manually entered event | `(RIDER_ID, MAINTENANCE_DATE)` is not unique enough |
+| `AUDIT_LOG` | `AUDIT_ID` | Surrogate identity | Audit rows must remain unique even when the same row changes repeatedly | Combination of table and record key repeats over time |
+
 ## 2. Physical columns
 
 ### 2.1 `RIDERS`
@@ -36,9 +47,9 @@ This is the **physical** data dictionary for the Oracle implementation. Phase II
 |---|---|---|---|---|
 | `GROUP_CODE` | `VARCHAR2(40)` | No | `PK_SOURCE_GROUP`, `NN_SOURCE_GROUP_CODE` | Stable code assigned from the source file name |
 | `GROUP_NAME` | `VARCHAR2(60)` | No | `UQ_SOURCE_GROUP_NAME`, `NN_SOURCE_GROUP_NAME` | Human-readable unique label for reports |
-| `STUDY_PHASE` | `VARCHAR2(20)` | No | `CK_SOURCE_GROUP_PHASE` | Limited to `Baseline` or `Transition` |
-| `POWERTRAIN` | `VARCHAR2(20)` | No | `CK_SOURCE_GROUP_POWERTRAIN` | Limited to `Fuel` or `Electric` |
-| `CONTROL_ROLE` | `VARCHAR2(20)` | No | `CK_SOURCE_GROUP_ROLE` | Limited to `Baseline`, `Control` or `Treatment` |
+| `STUDY_PHASE` | `VARCHAR2(20)` | No | `NN_SOURCE_GROUP_PHASE`, `CK_SOURCE_GROUP_PHASE` | Mandatory; limited to `Baseline` or `Transition` |
+| `POWERTRAIN` | `VARCHAR2(20)` | No | `NN_SOURCE_GROUP_POWERTRAIN`, `CK_SOURCE_GROUP_POWERTRAIN` | Mandatory; limited to `Fuel` or `Electric` |
+| `CONTROL_ROLE` | `VARCHAR2(20)` | No | `NN_SOURCE_GROUP_ROLE`, `CK_SOURCE_GROUP_ROLE` | Mandatory; limited to `Baseline`, `Control` or `Treatment` |
 | `START_DATE` | `DATE` | No | `NN_SOURCE_GROUP_START_DATE`, `CK_SOURCE_GROUP_DATES` | First operating date in the group |
 | `END_DATE` | `DATE` | No | `NN_SOURCE_GROUP_END_DATE`, `CK_SOURCE_GROUP_DATES` | Last operating date; must be on or after `START_DATE` |
 
@@ -133,9 +144,9 @@ All staging columns are `VARCHAR2(50)` except `OPERATING_DATE`, which is `VARCHA
 | Check | `ck_<table>_<column>` | `ck_daily_revenue` |
 | Not null | `nn_<table>_<column>` | `nn_daily_revenue` |
 | Index | `idx_<table>_<column>` | `idx_daily_source_group` |
-| View | `vw_<purpose>` / `v_<purpose>` | `v_daily_totals` |
+| View | `vw_<purpose>` | `vw_daily_totals` |
 
-All business constraints are named; the output of `08_constraint_tests.sql` and `10_validation.sql` must show `ENABLED` and `VALIDATED`.
+All business constraints are named; the output of `08_constraint_tests.sql` and `10_validation.sql` must show `ENABLED` and `VALIDATED`. Oracle stores `NOT NULL` rules as check constraints (`constraint_type = 'C'`), so the extra `nn_` prefix is used only to distinguish mandatory-column rules from value-check rules.
 
 ## 4. Referential actions
 
@@ -178,16 +189,19 @@ Oracle supports `ON DELETE CASCADE` and `ON DELETE SET NULL`. `NO ACTION` is the
 
 | View | Type | Purpose |
 |---|---|---|
-| `V_DAILY_PERFORMANCE` | Reporting join | Joins riders to daily facts and derives total cost, profit and per-kilometre measures |
-| `V_RIDER_SUMMARY` | `GROUP BY` summary | Totals active days and profit per rider and group |
-| `V_DAILY_TOTALS` | `GROUP BY` summary, `WITH READ ONLY` | Safe daily group totals; read-only prevents report users from changing source facts |
-| `V_MAINTENANCE_SUMMARY` | `GROUP BY` summary, `WITH READ ONLY` | Summarises optional maintenance events per rider |
+| `VW_DAILY_PERFORMANCE` | Reporting join | Joins riders to daily facts and derives total cost, profit and per-kilometre measures |
+| `VW_RIDER_SUMMARY` | `GROUP BY` summary | Totals active days and profit per rider and group |
+| `VW_DAILY_TOTALS` | `GROUP BY` summary, `WITH READ ONLY` | Safe daily group totals; read-only prevents report users from changing source facts |
+| `VW_MAINTENANCE_SUMMARY` | `GROUP BY` summary, `WITH READ ONLY` | Summarises optional maintenance events per rider |
 
 Each view is queried in `04_views.sql`, and the results are captured as Phase IV evidence.
 
 ## 7. Key updates in Oracle
 
-`ON UPDATE CASCADE` is not available in Oracle, so surrogate primary keys are identity values and are never updated. Business codes (`RIDER_CODE`, `GROUP_CODE`, `TYPE_CODE`) are stable source identifiers; a change is handled by updating the parent inside one explicit transaction and then updating child rows explicitly. `NO ACTION` prevents accidental parent deletion while historical child rows exist.
+1. Oracle has no `ON UPDATE CASCADE`, so no parent-key change is ever propagated automatically.
+2. Surrogate identity keys (`RIDER_ID`, `DAILY_ID`, `MAINTENANCE_EVENT_ID`, `AUDIT_ID`) are never updated; only their non-key attributes change.
+3. Business codes (`RIDER_CODE`, `GROUP_CODE`, `TYPE_CODE`) are stable, but if one must change, update the parent and then the child foreign keys explicitly inside one transaction.
+4. If any child update fails, roll back the whole transaction; `NO ACTION` also blocks parent deletion while historical child rows exist.
 
 ## 8. Cleaning and load rules
 
@@ -204,7 +218,7 @@ Each view is queried in `04_views.sql`, and the results are captured as Phase IV
 | Fact load | `07_load_tables.sql` | Assign the group from the staging table and upsert on `(RIDER_ID, SOURCE_GROUP, OPERATING_DATE)` |
 | Re-run | `07_load_tables.sql` | Matching daily rows are updated, not duplicated |
 
-The clean source files are expected to produce zero for every remediation count in `06_clean.sql`; zero is the successful result and is recorded in the script output.
+The profiled source files are already clean, so `06_clean.sql` is expected to report zero for every remediation count; zero is a valid recorded result and proves the rules ran without finding defects. No synthetic defects are added to the raw files.
 
 ## 9. Expected validation results
 
@@ -225,6 +239,6 @@ The clean source files are expected to produce zero for every remediation count 
 1. The fact grain is one rider/group/day; individual trips are not loaded.
 2. The source files do not contain `trip_count`; no count is inferred.
 3. Missing financial values remain `NULL`; profit is calculated only on financially complete days.
-4. The same rider can appear in several groups, so `SOURCE_GROUP` is part of the daily key.
+4. Rider-to-group is a dated many-to-many relationship: one rider appears in several groups and one group contains many riders. It is resolved by the junction-style fact table `DAILY_OPERATIONS` through `(RIDER_ID, SOURCE_GROUP, OPERATING_DATE)`; no separate trip-level M:N table exists.
 5. Daily maintenance is an aggregate and is never copied into `MAINTENANCE_EVENTS`.
 6. `AUDIT_LOG` is used by the optional original `03_sql/` audit trigger and has no foreign key by design.
