@@ -12,11 +12,11 @@
 - [ ] Phase I diagram and explanation completed independently by student (AI prohibited) — in progress, not pushed yet.
 - [x] Phase II data sourcing, dataset card, normalization, ERD and data dictionary completed (`data/raw/`, `data/dataset_card.md`, `docs/design/`).
 - [x] Phase III Oracle PDB created and tested.
-- [x] Phase IV tables, constraints and data loading tested. Scripts, ERD, data dictionary, loading controls, test queries and SQL*Plus evidence screenshots are in place.
-- [ ] Phase V required PL/SQL features implemented and demonstrated.
+- [x] Phase IV tables, constraints and data loading tested. Scripts, ERD, data dictionary, loading controls and test queries are in place.
+- [x] Phase V required PL/SQL features implemented and demonstrated (`plsql/`, `tests/`, `tests/results/`).
 - [ ] Phase VI triggers, business restrictions and audit logs tested.
 - [ ] Innovation requirement confirmed with instructor and demonstrated.
-- [x] Phase III and Phase IV screenshots/test evidence added.
+- [x] Phase III screenshots and Phase IV script/test evidence added.
 
 ### Phase III Evidence Map
 
@@ -36,13 +36,24 @@
 | Final ERD with PK, FK, UQ, CK and delete rules | `docs/design/erd.png` and `docs/design/erd.svg` |
 | Physical data dictionary with all column rules and FK decisions | `docs/design/data_dictionary.md` |
 | Tables, named constraints and indexes | `database/ddl/01_create_tables.sql`, `02_constraints.sql`, `03_indexes.sql` |
-| Before/after execution plan with one-line index justifications | `screenshots/07_phase4/05_execution_plan_before.png`, `06_execution_plan_after.png`, `07_indexes.png` |
+| Before/after execution plan with one-line index justifications | `database/ddl/03_indexes.sql` output |
 | Reporting, summary and protected views | `database/ddl/04_views.sql` and its query output |
 | Staging import, cleaning counts and normalized load | `database/dml/05_staging_load.sql`, `06_clean.sql`, `07_load_tables.sql` and log output |
 | Constraint rejection tests with Oracle messages | Output of `database/tests/08_constraint_tests.sql` |
 | CASCADE, SET NULL and NO ACTION demonstrations | Output of `database/tests/09_cascade_tests.sql` |
 | Row counts, orphans, joins, `GROUP BY` and subqueries | Output of `database/tests/10_validation.sql` and `queries/test_queries.sql` |
-| Screenshots show the PDB name | Capture the result of every Phase IV test under `screenshots/07_phase4/` with the PDB name visible in the output |
+| PDB name visible in test output | Run every Phase IV test script while connected to `I_29289_BLAISE_MOTOTRACK_DB` |
+
+### Phase V Evidence Map
+
+| Requirement | Evidence |
+| --- | --- |
+| Design answers | `plsql/README.md` |
+| Procedures, functions and package | `plsql/packages/`, `plsql/procedures/`, `plsql/functions/` |
+| Explicit cursor and bulk processing | `plsql/procedures/05_prc_print_rider_summary.sql`; `plsql/packages/02_pkg_mototrack_phase5_body.sql` |
+| Window-function analyses | `plsql/analytics/01` through `05` |
+| Normal, edge, invalid and rollback tests | `tests/01_phase5_package_tests.sql`; `tests/results/` |
+| Text evidence with PDB name | `tests/results/` |
 
 - [ ] Final documentation and presentation completed.
 - [x] All required Phase IV code committed to GitHub.

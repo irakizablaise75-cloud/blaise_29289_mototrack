@@ -98,7 +98,13 @@ After all three imports succeed, run `database/run_phase4.sql` from the reposito
 
 The earlier scripts under `03_sql/` remain as the original Phase IV working set, but now use the same student headers, named constraints, tablespaces and read-only views as the submission copies; the `database/` and `queries/` folders are the copies required by the exam. The normalized load is re-runnable after the staging data is imported. Before re-importing any CSV, truncate its matching staging table to avoid appending duplicate staging rows. Expected results are 1,480 baseline rows, 1,150 transition-control rows, 88 electric rows, 119 riders and 2,718 daily rows.
 
-Capture screenshots of the script output, constraint status, referential-action tests, execution plans and view queries under `screenshots/07_phase4/`; each screenshot must show the PDB name. The design evidence is `docs/design/erd.png`, `docs/design/erd.svg` and the updated `docs/design/data_dictionary.md`.
+Run the script output, constraint status, referential-action tests, execution plans and view queries while connected to the PDB; the output shows the PDB name. Phase IV evidence is described in `screenshots/07_phase4/README.md`. The design evidence is `docs/design/erd.png`, `docs/design/erd.svg` and the updated `docs/design/data_dictionary.md`.
+
+## Phase V — PL/SQL Development
+
+The Phase V submission follows the exam folder layout: `plsql/README.md`, `plsql/procedures/`, `plsql/functions/`, `plsql/packages/`, `plsql/analytics/`, `tests/` and `screenshots/08_phase5/`. Connect as `BLAISE_ADMIN` to `I_29289_BLAISE_MOTOTRACK_DB` and run `@plsql/run_phase5.sql` from the repository root. It creates the support tables, compiles the package and the five standalone procedures and five standalone functions in dependency order, then prints object status and compilation errors.
+
+Run `@tests/01_phase5_package_tests.sql` next; it records normal, edge, invalid and rollback results in `MOTOTRACK_PHASE5_TEST_LOG`. Run the numbered scripts in `tests/evidence/` to spool the recorded results and window-function output to `tests/results/`; each log shows the PDB name. Design answers are in `plsql/README.md`.
 
 ## Innovation
 
@@ -140,7 +146,20 @@ The project will use Microsoft Power BI to create interactive dashboards from th
 │   ├── 04_archive_logging/
 │   ├── 05_em_express/
 │   ├── 06_verification/
-│   └── 07_phase4/                    (results of every test, showing your PDB name)
+│   ├── 07_phase4/                    (evidence map; PNG screenshots removed)
+│   └── 08_phase5/                    (Phase V evidence map; logs are in tests/results/)
+├── plsql/
+│   ├── README.md
+│   ├── run_phase5.sql
+│   ├── procedures/                   (five numbered standalone wrappers)
+│   ├── functions/                    (five numbered standalone wrappers)
+│   ├── packages/                     (support tables, spec and body)
+│   └── analytics/                    (five window-function analyses)
+├── tests/
+│   ├── README.md
+│   ├── 01_phase5_package_tests.sql
+│   ├── evidence/                     (numbered spool scripts)
+│   └── results/                      (recorded SQL*Plus output)
 ├── data/
 │   ├── dataset_card.md
 │   ├── original/

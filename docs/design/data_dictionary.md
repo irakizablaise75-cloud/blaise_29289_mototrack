@@ -183,7 +183,7 @@ Oracle supports `ON DELETE CASCADE` and `ON DELETE SET NULL`. `NO ACTION` is the
 | `IDX_DAILY_GROUP_DATE_ACTIVITY` | `DAILY_OPERATIONS(SOURCE_GROUP, OPERATING_DATE, RIDER_ID)` | Composite index for group-and-date range reports; its leading column also covers the group FK |
 | `IDX_RIDERS_CODE_UPPER` | `RIDERS(UPPER(RIDER_CODE))` | Function-based index for case-insensitive rider-code lookup |
 
-`03_indexes.sql` drops the six project indexes before capturing the BEFORE plan, so the comparison is valid on every run. For the 88-row electric-group query, the BEFORE plan is `TABLE ACCESS FULL` (cost 11, plan hash `4155330671`) and the AFTER plan is `INDEX RANGE SCAN` on `IDX_DAILY_SOURCE_GROUP` (cost 3, plan hash `2110853513`). The results are captured in `screenshots/07_phase4/05_execution_plan_before.png` and `06_execution_plan_after.png`.
+`03_indexes.sql` drops the six project indexes before capturing the BEFORE plan, so the comparison is valid on every run. For the 88-row electric-group query, the BEFORE plan is `TABLE ACCESS FULL` (cost 11, plan hash `4155330671`) and the AFTER plan is `INDEX RANGE SCAN` on `IDX_DAILY_SOURCE_GROUP` (cost 3, plan hash `2110853513`). The results are produced by `database/ddl/03_indexes.sql`.
 
 ## 6. Views
 
