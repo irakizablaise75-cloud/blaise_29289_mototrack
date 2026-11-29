@@ -1,0 +1,79 @@
+
+PDB_NAME
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+RIDER_CODE                                         SOURCE_GROUP                             OPERATING PROFIT_KES RUNNING_PROFIT_KES
+-------------------------------------------------- ---------------------------------------- --------- ---------- ------------------
+I_29289_BLAISE_MOTOTRACK_DB
+579236                                             BASELINE_FUEL                            14-NOV-23       1100               1100
+
+I_29289_BLAISE_MOTOTRACK_DB
+579236                                             BASELINE_FUEL                            15-NOV-23        580               1680
+
+I_29289_BLAISE_MOTOTRACK_DB
+579236                                             BASELINE_FUEL                            16-NOV-23        600               2280
+
+I_29289_BLAISE_MOTOTRACK_DB
+579236                                             BASELINE_FUEL                            17-NOV-23        350               2630
+
+I_29289_BLAISE_MOTOTRACK_DB
+579236                                             BASELINE_FUEL                            18-NOV-23        700               3330
+
+I_29289_BLAISE_MOTOTRACK_DB
+579236                                             BASELINE_FUEL                            19-NOV-23        920               4250
+
+I_29289_BLAISE_MOTOTRACK_DB
+579236                                             BASELINE_FUEL                            20-NOV-23       -350               3900
+
+I_29289_BLAISE_MOTOTRACK_DB
+579236                                             BASELINE_FUEL                            21-NOV-23       1350               5250
+
+I_29289_BLAISE_MOTOTRACK_DB
+579236                                             BASELINE_FUEL                            22-NOV-23        350               5600
+
+I_29289_BLAISE_MOTOTRACK_DB
+579236                                             BASELINE_FUEL                            23-NOV-23        450               6050
+
+I_29289_BLAISE_MOTOTRACK_DB
+579236                                             BASELINE_FUEL                            24-NOV-23        530               6580
+
+I_29289_BLAISE_MOTOTRACK_DB
+579236                                             BASELINE_FUEL                            25-NOV-23         20               6600
+
+I_29289_BLAISE_MOTOTRACK_DB
+579236                                             BASELINE_FUEL                            26-NOV-23        800               7400
+
+I_29289_BLAISE_MOTOTRACK_DB
+579236                                             TRANSITION_TREATMENT_ELECTRIC            11-DEC-23        694                694
+
+I_29289_BLAISE_MOTOTRACK_DB
+579236                                             TRANSITION_TREATMENT_ELECTRIC            12-DEC-23       1280               1974
+
+I_29289_BLAISE_MOTOTRACK_DB
+579236                                             TRANSITION_TREATMENT_ELECTRIC            13-DEC-23        783               2757
+
+I_29289_BLAISE_MOTOTRACK_DB
+579236                                             TRANSITION_TREATMENT_ELECTRIC            14-DEC-23       1653               4410
+
+I_29289_BLAISE_MOTOTRACK_DB
+579236                                             TRANSITION_TREATMENT_ELECTRIC            15-DEC-23       -147               4263
+
+I_29289_BLAISE_MOTOTRACK_DB
+579236                                             TRANSITION_TREATMENT_ELECTRIC            16-DEC-23        550               4813
+
+I_29289_BLAISE_MOTOTRACK_DB
+579236                                             TRANSITION_TREATMENT_ELECTRIC            17-DEC-23        918               5731
+
+I_29289_BLAISE_MOTOTRACK_DB
+579236                                             TRANSITION_TREATMENT_ELECTRIC            18-DEC-23       1150               6881
+
+I_29289_BLAISE_MOTOTRACK_DB
+579236                                             TRANSITION_TREATMENT_ELECTRIC            19-DEC-23       2009               8890
+
+I_29289_BLAISE_MOTOTRACK_DB
+579236                                             TRANSITION_TREATMENT_ELECTRIC            20-DEC-23       2687              11577
+
+I_29289_BLAISE_MOTOTRACK_DB
+579236                                             TRANSITION_TREATMENT_ELECTRIC            21-DEC-23       1517              13094
+
+
+24 rows selected.

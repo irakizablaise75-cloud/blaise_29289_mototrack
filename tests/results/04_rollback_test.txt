@@ -1,0 +1,43 @@
+
+PDB_NAME
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+TEST_NAME
+----------------------------------------------------------------------------------------------------
+EXPECTED
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ACTUAL
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+P
+-
+I_29289_BLAISE_MOTOTRACK_DB
+ROLLBACK_TEST_NORMAL_TRANSACTION
+test rider count returns from 1 to 0
+before=1; after=0
+Y
+
+I_29289_BLAISE_MOTOTRACK_DB
+EDGE_UNKNOWN_RIDER_VALIDATION
+N
+N
+Y
+
+I_29289_BLAISE_MOTOTRACK_DB
+EDGE_ZERO_AMOUNTS_ACCEPTED
+zero revenue, maintenance and fuel are valid; profit=0; count=1
+zero_profit=0; incomplete_profit=NULL; complete_count=1
+Y
+
+I_29289_BLAISE_MOTOTRACK_DB
+EDGE_DUPLICATE_DAILY_REJECTED
+ORA-20016 for second rider/group/date row
+SQLCODE=-20016
+Y
+
+I_29289_BLAISE_MOTOTRACK_DB
+EDGE_EMPTY_SNAPSHOT
+snapshot date with no rows returns 0 inserted rows
+rows_inserted=0
+Y
+
+
+5 rows selected.

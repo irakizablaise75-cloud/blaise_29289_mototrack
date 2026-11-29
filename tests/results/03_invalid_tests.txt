@@ -1,0 +1,61 @@
+
+PDB_NAME
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+TEST_NAME
+----------------------------------------------------------------------------------------------------
+EXPECTED
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ACTUAL
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+P
+-
+I_29289_BLAISE_MOTOTRACK_DB
+INVALID_NULL_RIDER
+ORA-20010
+ORA-20010: Rider code is required.
+Y
+
+I_29289_BLAISE_MOTOTRACK_DB
+INVALID_NEGATIVE_REVENUE
+ORA-20015
+ORA-20015: Revenue and maintenance amounts must be zero or greater.
+Y
+
+I_29289_BLAISE_MOTOTRACK_DB
+INVALID_NEGATIVE_MAINTENANCE
+ORA-20020
+ORA-20020: Maintenance amount must be zero or greater.
+Y
+
+I_29289_BLAISE_MOTOTRACK_DB
+INVALID_SOURCE_GROUP
+ORA-20014
+ORA-20014: Source group is invalid.
+Y
+
+I_29289_BLAISE_MOTOTRACK_DB
+INVALID_RIDER_FUNCTION
+ORA-20013
+ORA-20013: Rider code was not found.
+Y
+
+I_29289_BLAISE_MOTOTRACK_DB
+INVALID_MISSING_DAILY_PROFIT
+ORA-20021
+ORA-20021: Daily operation was not found.
+Y
+
+I_29289_BLAISE_MOTOTRACK_DB
+INVALID_SNAPSHOT_SOURCE
+ORA-20014
+ORA-20014: Source group is invalid.
+Y
+
+I_29289_BLAISE_MOTOTRACK_DB
+INVALID_MISSING_DAILY_UPDATE
+ORA-20021
+ORA-20021: Daily operation was not found.
+Y
+
+
+8 rows selected.

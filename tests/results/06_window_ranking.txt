@@ -1,0 +1,94 @@
+
+PDB_NAME
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+RIDER_CODE                                         SOURCE_GROUP                             PROFIT_KES PROFIT_RANK
+-------------------------------------------------- ---------------------------------------- ---------- -----------
+I_29289_BLAISE_MOTOTRACK_DB
+638292                                             BASELINE_FUEL                                549450           1
+
+I_29289_BLAISE_MOTOTRACK_DB
+664279                                             BASELINE_FUEL                                 38500           2
+
+I_29289_BLAISE_MOTOTRACK_DB
+662673                                             BASELINE_FUEL                                 34790           3
+
+I_29289_BLAISE_MOTOTRACK_DB
+662680                                             BASELINE_FUEL                                 34648           4
+
+I_29289_BLAISE_MOTOTRACK_DB
+662641                                             BASELINE_FUEL                                 29570           5
+
+I_29289_BLAISE_MOTOTRACK_DB
+665819                                             BASELINE_FUEL                                 29000           6
+
+I_29289_BLAISE_MOTOTRACK_DB
+630716                                             BASELINE_FUEL                                 27315           7
+
+I_29289_BLAISE_MOTOTRACK_DB
+627618                                             BASELINE_FUEL                                 24365           8
+
+I_29289_BLAISE_MOTOTRACK_DB
+752970                                             BASELINE_FUEL                                 24260           9
+
+I_29289_BLAISE_MOTOTRACK_DB
+627621                                             BASELINE_FUEL                                 20800          10
+
+I_29289_BLAISE_MOTOTRACK_DB
+638292                                             TRANSITION_CONTROL_FUEL                      574500           1
+
+I_29289_BLAISE_MOTOTRACK_DB
+665819                                             TRANSITION_CONTROL_FUEL                       39300           2
+
+I_29289_BLAISE_MOTOTRACK_DB
+662673                                             TRANSITION_CONTROL_FUEL                       31200           3
+
+I_29289_BLAISE_MOTOTRACK_DB
+627650                                             TRANSITION_CONTROL_FUEL                       27300           4
+
+I_29289_BLAISE_MOTOTRACK_DB
+752970                                             TRANSITION_CONTROL_FUEL                       24750           5
+
+I_29289_BLAISE_MOTOTRACK_DB
+752933                                             TRANSITION_CONTROL_FUEL                       23180           6
+
+I_29289_BLAISE_MOTOTRACK_DB
+630716                                             TRANSITION_CONTROL_FUEL                       22115           7
+
+I_29289_BLAISE_MOTOTRACK_DB
+662680                                             TRANSITION_CONTROL_FUEL                       22000           8
+
+I_29289_BLAISE_MOTOTRACK_DB
+627621                                             TRANSITION_CONTROL_FUEL                       21300           9
+
+I_29289_BLAISE_MOTOTRACK_DB
+640352                                             TRANSITION_CONTROL_FUEL                       21118          10
+
+I_29289_BLAISE_MOTOTRACK_DB
+579236                                             TRANSITION_TREATMENT_ELECTRIC                 13094           1
+
+I_29289_BLAISE_MOTOTRACK_DB
+662555                                             TRANSITION_TREATMENT_ELECTRIC                  8200           2
+
+I_29289_BLAISE_MOTOTRACK_DB
+629227                                             TRANSITION_TREATMENT_ELECTRIC                  6200           3
+
+I_29289_BLAISE_MOTOTRACK_DB
+629740                                             TRANSITION_TREATMENT_ELECTRIC                  5842           4
+
+I_29289_BLAISE_MOTOTRACK_DB
+662819                                             TRANSITION_TREATMENT_ELECTRIC                                 5
+
+I_29289_BLAISE_MOTOTRACK_DB
+662983                                             TRANSITION_TREATMENT_ELECTRIC                                 5
+
+I_29289_BLAISE_MOTOTRACK_DB
+663045                                             TRANSITION_TREATMENT_ELECTRIC                                 5
+
+I_29289_BLAISE_MOTOTRACK_DB
+680968                                             TRANSITION_TREATMENT_ELECTRIC                                 5
+
+I_29289_BLAISE_MOTOTRACK_DB
+769744                                             TRANSITION_TREATMENT_ELECTRIC                                 5
+
+
+29 rows selected.

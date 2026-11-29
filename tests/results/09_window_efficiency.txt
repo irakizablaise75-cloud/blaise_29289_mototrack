@@ -1,0 +1,247 @@
+
+MotoTrack Phase V - Profit Efficiency | PDB: I_29289_BLAISE_MOTOTRACK_DB
+
+RIDER_CODE                                         SOURCE_GROUP                             PROFIT_PER_KM_KES EFFICIENCY_QUARTILE
+-------------------------------------------------- ---------------------------------------- ----------------- -------------------
+638292                                             BASELINE_FUEL                                   492.003653                   1
+664279                                             BASELINE_FUEL                                   67.1984361                   1
+754007                                             BASELINE_FUEL                                   54.7504026                   1
+640848                                             BASELINE_FUEL                                   41.0810811                   1
+662673                                             BASELINE_FUEL                                   33.2953708                   1
+627621                                             BASELINE_FUEL                                   29.4968518                   1
+662680                                             BASELINE_FUEL                                   27.3897233                   1
+627618                                             BASELINE_FUEL                                   26.9381302                   1
+662641                                             BASELINE_FUEL                                   24.1561285                   1
+640315                                             BASELINE_FUEL                                    23.384234                   1
+627650                                             BASELINE_FUEL                                   22.5821334                   1
+665819                                             BASELINE_FUEL                                   22.3430975                   1
+661682                                             BASELINE_FUEL                                   21.9553387                   1
+663116                                             BASELINE_FUEL                                   20.5748291                   1
+638000                                             BASELINE_FUEL                                   19.6620952                   1
+662991                                             BASELINE_FUEL                                   19.1126013                   1
+638298                                             BASELINE_FUEL                                   18.5235737                   1
+769745                                             BASELINE_FUEL                                   18.5185185                   1
+627761                                             BASELINE_FUEL                                   18.2045298                   1
+638127                                             BASELINE_FUEL                                   17.2972826                   1
+662999                                             BASELINE_FUEL                                   17.2947017                   1
+752970                                             BASELINE_FUEL                                   17.1288974                   1
+662983                                             BASELINE_FUEL                                   15.7605579                   1
+680955                                             BASELINE_FUEL                                   15.2615717                   1
+662998                                             BASELINE_FUEL                                   15.1194436                   1
+629111                                             BASELINE_FUEL                                   15.0475261                   1
+752933                                             BASELINE_FUEL                                   14.5669899                   1
+640191                                             BASELINE_FUEL                                   14.1027041                   1
+662684                                             BASELINE_FUEL                                   14.0986543                   1
+662575                                             BASELINE_FUEL                                   13.8267355                   1
+630716                                             BASELINE_FUEL                                     13.77778                   2
+754669                                             BASELINE_FUEL                                   13.7674195                   2
+662968                                             BASELINE_FUEL                                   13.7049157                   2
+640174                                             BASELINE_FUEL                                   13.5083669                   2
+665388                                             BASELINE_FUEL                                   12.9811376                   2
+757788                                             BASELINE_FUEL                                   12.8992135                   2
+663023                                             BASELINE_FUEL                                   12.1391661                   2
+662676                                             BASELINE_FUEL                                   12.0808104                   2
+629322                                             BASELINE_FUEL                                   11.8632485                   2
+680971                                             BASELINE_FUEL                                   11.8576342                   2
+662555                                             BASELINE_FUEL                                   11.7607451                   2
+662973                                             BASELINE_FUEL                                   11.4780769                   2
+662566                                             BASELINE_FUEL                                   11.3826148                   2
+662571                                             BASELINE_FUEL                                    11.234984                   2
+640186                                             BASELINE_FUEL                                   11.2113508                   2
+640352                                             BASELINE_FUEL                                   11.2043603                   2
+678813                                             BASELINE_FUEL                                   11.0195234                   2
+662597                                             BASELINE_FUEL                                   10.9054081                   2
+662970                                             BASELINE_FUEL                                   10.9014143                   2
+662971                                             BASELINE_FUEL                                   10.7656198                   2
+627627                                             BASELINE_FUEL                                   10.6398542                   2
+665377                                             BASELINE_FUEL                                   10.1420461                   2
+662606                                             BASELINE_FUEL                                   10.0082758                   2
+757756                                             BASELINE_FUEL                                   9.86473156                   2
+662387                                             BASELINE_FUEL                                   9.79277976                   2
+638005                                             BASELINE_FUEL                                   9.71538387                   2
+627641                                             BASELINE_FUEL                                   9.62080173                   2
+627646                                             BASELINE_FUEL                                   9.47139071                   2
+629851                                             BASELINE_FUEL                                   9.41784347                   2
+630699                                             BASELINE_FUEL                                   9.05119617                   2
+640654                                             BASELINE_FUEL                                   8.95622458                   3
+663045                                             BASELINE_FUEL                                   8.73354967                   3
+629269                                             BASELINE_FUEL                                   8.68673635                   3
+638056                                             BASELINE_FUEL                                   8.50351614                   3
+662602                                             BASELINE_FUEL                                   8.48991874                   3
+629728                                             BASELINE_FUEL                                   8.32906723                   3
+629867                                             BASELINE_FUEL                                   7.38568967                   3
+752971                                             BASELINE_FUEL                                   7.34472178                   3
+661673                                             BASELINE_FUEL                                   7.34073407                   3
+680968                                             BASELINE_FUEL                                    7.2603219                   3
+629227                                             BASELINE_FUEL                                    7.2094672                   3
+629307                                             BASELINE_FUEL                                   6.61022846                   3
+638038                                             BASELINE_FUEL                                   6.47963189                   3
+638504                                             BASELINE_FUEL                                   6.30894587                   3
+629740                                             BASELINE_FUEL                                   6.01998754                   3
+662594                                             BASELINE_FUEL                                   5.99161174                   3
+769744                                             BASELINE_FUEL                                   5.78808977                   3
+629463                                             BASELINE_FUEL                                   5.78258829                   3
+663001                                             BASELINE_FUEL                                   5.55272083                   3
+638015                                             BASELINE_FUEL                                   5.45270099                   3
+579236                                             BASELINE_FUEL                                   5.17960635                   3
+640181                                             BASELINE_FUEL                                    5.0623949                   3
+638517                                             BASELINE_FUEL                                    4.9388234                   3
+662809                                             BASELINE_FUEL                                   4.93038046                   3
+629468                                             BASELINE_FUEL                                   4.91020057                   3
+662638                                             BASELINE_FUEL                                   4.77423531                   3
+662902                                             BASELINE_FUEL                                   4.68676769                   3
+663000                                             BASELINE_FUEL                                   4.57757489                   3
+662591                                             BASELINE_FUEL                                   4.17662558                   3
+665835                                             BASELINE_FUEL                                                                4
+627719                                             BASELINE_FUEL                                                                4
+638510                                             BASELINE_FUEL                                   3.83756629                   4
+630389                                             BASELINE_FUEL                                   3.59715938                   4
+662822                                             BASELINE_FUEL                                   3.50772506                   4
+629244                                             BASELINE_FUEL                                   3.41311192                   4
+662703                                             BASELINE_FUEL                                   3.16354864                   4
+665328                                             BASELINE_FUEL                                   3.13022891                   4
+640652                                             BASELINE_FUEL                                   2.97287254                   4
+665284                                             BASELINE_FUEL                                   2.76806527                   4
+665393                                             BASELINE_FUEL                                   1.54062632                   4
+769746                                             BASELINE_FUEL                                    1.2208933                   4
+640063                                             BASELINE_FUEL                                   .969494137                   4
+629280                                             BASELINE_FUEL                                   .445970052                   4
+662706                                             BASELINE_FUEL                                   .334438291                   4
+662820                                             BASELINE_FUEL                                   -.57428658                   4
+662965                                             BASELINE_FUEL                                   -.58143591                   4
+662868                                             BASELINE_FUEL                                   -.68964711                   4
+752777                                             BASELINE_FUEL                                   -.71063104                   4
+662899                                             BASELINE_FUEL                                   -.94634239                   4
+629819                                             BASELINE_FUEL                                   -1.2441938                   4
+638497                                             BASELINE_FUEL                                   -1.9879321                   4
+757513                                             BASELINE_FUEL                                   -2.1653726                   4
+662819                                             BASELINE_FUEL                                   -2.5121157                   4
+640059                                             BASELINE_FUEL                                   -2.6340737                   4
+680952                                             BASELINE_FUEL                                   -2.6746907                   4
+769747                                             BASELINE_FUEL                                   -3.8374718                   4
+640122                                             BASELINE_FUEL                                   -4.7826087                   4
+629407                                             BASELINE_FUEL                                   -26.263005                   4
+638292                                             TRANSITION_CONTROL_FUEL                         820.479863                   1
+662684                                             TRANSITION_CONTROL_FUEL                         194.638267                   1
+629244                                             TRANSITION_CONTROL_FUEL                         80.6451613                   1
+769745                                             TRANSITION_CONTROL_FUEL                         71.9158162                   1
+665819                                             TRANSITION_CONTROL_FUEL                         36.6984471                   1
+665284                                             TRANSITION_CONTROL_FUEL                         31.5741994                   1
+662673                                             TRANSITION_CONTROL_FUEL                         27.6145295                   1
+627650                                             TRANSITION_CONTROL_FUEL                         26.2980445                   1
+640315                                             TRANSITION_CONTROL_FUEL                         25.8971983                   1
+627621                                             TRANSITION_CONTROL_FUEL                          25.500431                   1
+640122                                             TRANSITION_CONTROL_FUEL                         23.3856849                   1
+662809                                             TRANSITION_CONTROL_FUEL                         21.0728563                   1
+752970                                             TRANSITION_CONTROL_FUEL                         20.5691206                   1
+662676                                             TRANSITION_CONTROL_FUEL                         18.7024731                   1
+638127                                             TRANSITION_CONTROL_FUEL                         18.6305541                   1
+769744                                             TRANSITION_CONTROL_FUEL                         18.5055048                   1
+629111                                             TRANSITION_CONTROL_FUEL                          18.486424                   1
+662970                                             TRANSITION_CONTROL_FUEL                          17.752157                   1
+662680                                             TRANSITION_CONTROL_FUEL                         17.6458793                   1
+629867                                             TRANSITION_CONTROL_FUEL                         17.5046193                   1
+752777                                             TRANSITION_CONTROL_FUEL                         17.4016189                   1
+640191                                             TRANSITION_CONTROL_FUEL                          16.752866                   1
+769747                                             TRANSITION_CONTROL_FUEL                          16.582142                   1
+662991                                             TRANSITION_CONTROL_FUEL                         16.3401131                   1
+638298                                             TRANSITION_CONTROL_FUEL                         16.2951821                   1
+661682                                             TRANSITION_CONTROL_FUEL                         15.7255724                   1
+665388                                             TRANSITION_CONTROL_FUEL                          15.463209                   1
+662973                                             TRANSITION_CONTROL_FUEL                         15.3885337                   2
+662971                                             TRANSITION_CONTROL_FUEL                         15.1865391                   2
+630716                                             TRANSITION_CONTROL_FUEL                         15.0529218                   2
+752933                                             TRANSITION_CONTROL_FUEL                         14.9185529                   2
+640352                                             TRANSITION_CONTROL_FUEL                         14.5618281                   2
+638000                                             TRANSITION_CONTROL_FUEL                         14.1226392                   2
+663001                                             TRANSITION_CONTROL_FUEL                          14.061752                   2
+663023                                             TRANSITION_CONTROL_FUEL                         14.0423573                   2
+757788                                             TRANSITION_CONTROL_FUEL                         13.7292433                   2
+680955                                             TRANSITION_CONTROL_FUEL                         13.6698212                   2
+680971                                             TRANSITION_CONTROL_FUEL                         12.6915857                   2
+754669                                             TRANSITION_CONTROL_FUEL                         12.5921928                   2
+627761                                             TRANSITION_CONTROL_FUEL                         12.5391336                   2
+640063                                             TRANSITION_CONTROL_FUEL                         12.1659787                   2
+663116                                             TRANSITION_CONTROL_FUEL                         11.8549812                   2
+629851                                             TRANSITION_CONTROL_FUEL                         11.5940685                   2
+662597                                             TRANSITION_CONTROL_FUEL                         11.5471769                   2
+630389                                             TRANSITION_CONTROL_FUEL                         11.4823746                   2
+640654                                             TRANSITION_CONTROL_FUEL                         10.9665238                   2
+627627                                             TRANSITION_CONTROL_FUEL                         10.7118176                   2
+640186                                             TRANSITION_CONTROL_FUEL                         10.5289045                   2
+662602                                             TRANSITION_CONTROL_FUEL                         10.4088048                   2
+638005                                             TRANSITION_CONTROL_FUEL                         10.3295346                   2
+662387                                             TRANSITION_CONTROL_FUEL                         10.2492348                   2
+757513                                             TRANSITION_CONTROL_FUEL                          10.038548                   2
+640174                                             TRANSITION_CONTROL_FUEL                         10.0247364                   2
+662968                                             TRANSITION_CONTROL_FUEL                         9.99709724                   2
+752971                                             TRANSITION_CONTROL_FUEL                         9.56845918                   3
+665377                                             TRANSITION_CONTROL_FUEL                         9.29679855                   3
+627618                                             TRANSITION_CONTROL_FUEL                         9.24506442                   3
+665835                                             TRANSITION_CONTROL_FUEL                         8.72457604                   3
+662571                                             TRANSITION_CONTROL_FUEL                         8.56878184                   3
+662575                                             TRANSITION_CONTROL_FUEL                         8.49992961                   3
+629728                                             TRANSITION_CONTROL_FUEL                         7.96894156                   3
+629468                                             TRANSITION_CONTROL_FUEL                         7.69639427                   3
+640652                                             TRANSITION_CONTROL_FUEL                         7.55558373                   3
+638504                                             TRANSITION_CONTROL_FUEL                         7.05400485                   3
+638038                                             TRANSITION_CONTROL_FUEL                         6.74514241                   3
+662591                                             TRANSITION_CONTROL_FUEL                         6.40518515                   3
+630699                                             TRANSITION_CONTROL_FUEL                         6.27693853                   3
+662998                                             TRANSITION_CONTROL_FUEL                         6.09536752                   3
+638015                                             TRANSITION_CONTROL_FUEL                         5.95242497                   3
+661673                                             TRANSITION_CONTROL_FUEL                         5.94422263                   3
+662703                                             TRANSITION_CONTROL_FUEL                         5.92212407                   3
+629280                                             TRANSITION_CONTROL_FUEL                         5.42713568                   3
+662638                                             TRANSITION_CONTROL_FUEL                           5.421302                   3
+663000                                             TRANSITION_CONTROL_FUEL                         5.31023754                   3
+629307                                             TRANSITION_CONTROL_FUEL                         5.30485217                   3
+638517                                             TRANSITION_CONTROL_FUEL                         5.27053622                   3
+629463                                             TRANSITION_CONTROL_FUEL                         5.00798893                   3
+
+MotoTrack Phase V - Profit Efficiency | PDB: I_29289_BLAISE_MOTOTRACK_DB
+
+RIDER_CODE                                         SOURCE_GROUP                             PROFIT_PER_KM_KES EFFICIENCY_QUARTILE
+-------------------------------------------------- ---------------------------------------- ----------------- -------------------
+627646                                             TRANSITION_CONTROL_FUEL                         4.91684743                   3
+629269                                             TRANSITION_CONTROL_FUEL                         4.75262953                   3
+638497                                             TRANSITION_CONTROL_FUEL                         4.67092971                   3
+662868                                             TRANSITION_CONTROL_FUEL                         4.51059991                   3
+663045                                             TRANSITION_CONTROL_FUEL                                                      4
+629740                                             TRANSITION_CONTROL_FUEL                                                      4
+629227                                             TRANSITION_CONTROL_FUEL                                                      4
+662555                                             TRANSITION_CONTROL_FUEL                                                      4
+662578                                             TRANSITION_CONTROL_FUEL                                                      4
+662983                                             TRANSITION_CONTROL_FUEL                                                      4
+627641                                             TRANSITION_CONTROL_FUEL                                                      4
+579236                                             TRANSITION_CONTROL_FUEL                                                      4
+662819                                             TRANSITION_CONTROL_FUEL                                                      4
+680968                                             TRANSITION_CONTROL_FUEL                                                      4
+638510                                             TRANSITION_CONTROL_FUEL                         4.50713415                   4
+665393                                             TRANSITION_CONTROL_FUEL                         3.46121105                   4
+638056                                             TRANSITION_CONTROL_FUEL                         3.21610051                   4
+640181                                             TRANSITION_CONTROL_FUEL                         2.86503076                   4
+662965                                             TRANSITION_CONTROL_FUEL                         2.81947316                   4
+662899                                             TRANSITION_CONTROL_FUEL                         2.48650185                   4
+629407                                             TRANSITION_CONTROL_FUEL                         2.34553664                   4
+662902                                             TRANSITION_CONTROL_FUEL                         2.30806712                   4
+665328                                             TRANSITION_CONTROL_FUEL                          1.1940817                   4
+662822                                             TRANSITION_CONTROL_FUEL                         .966699504                   4
+662641                                             TRANSITION_CONTROL_FUEL                                  0                   4
+662706                                             TRANSITION_CONTROL_FUEL                         -.04573645                   4
+757756                                             TRANSITION_CONTROL_FUEL                          -.9360154                   4
+629819                                             TRANSITION_CONTROL_FUEL                         -1.4382577                   4
+678813                                             TRANSITION_CONTROL_FUEL                         -4.0766408                   4
+629322                                             TRANSITION_CONTROL_FUEL                         -5.3086359                   4
+662820                                             TRANSITION_CONTROL_FUEL                         -9.0100214                   4
+662555                                             TRANSITION_TREATMENT_ELECTRIC                   12.3187861                   1
+579236                                             TRANSITION_TREATMENT_ELECTRIC                   10.2905464                   1
+629740                                             TRANSITION_TREATMENT_ELECTRIC                   9.42851148                   1
+662983                                             TRANSITION_TREATMENT_ELECTRIC                                                2
+629227                                             TRANSITION_TREATMENT_ELECTRIC                   9.13403459                   2
+769744                                             TRANSITION_TREATMENT_ELECTRIC                                                3
+662819                                             TRANSITION_TREATMENT_ELECTRIC                                                3
+680968                                             TRANSITION_TREATMENT_ELECTRIC                                                4
+663045                                             TRANSITION_TREATMENT_ELECTRIC                                                4
+
+235 rows selected.
