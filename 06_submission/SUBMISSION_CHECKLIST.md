@@ -16,7 +16,7 @@
 - [x] Phase V required PL/SQL features implemented and demonstrated (`plsql/`, `tests/`, `tests/results/`).
 - [ ] Phase VI triggers, business restrictions and audit logs tested.
 - [ ] Innovation requirement confirmed with instructor and demonstrated.
-- [x] Phase III screenshots and Phase IV script/test evidence added, including the two view-test screenshots.
+- [x] Phase III screenshots and Phase IV script/test evidence added, including ten clearly named Phase IV screenshots.
 
 ### Phase III Evidence Map
 
@@ -35,13 +35,13 @@
 | --- | --- |
 | Final ERD with PK, FK, UQ, CK and delete rules | `docs/design/erd.png` and `docs/design/erd.svg` |
 | Physical data dictionary with all column rules and FK decisions | `docs/design/data_dictionary.md` |
-| Tables, named constraints and indexes | `database/ddl/01_create_tables.sql`, `02_constraints.sql`, `03_indexes.sql` |
+| Tables, named constraints and indexes | `database/ddl/01_create_tables.sql`, `02_constraints.sql`, `03_indexes.sql`; `screenshots/07_phase4/01_tables_and_constraints.png` and `07_constraint_status.png` |
 | Before/after execution plan with one-line index justifications | `database/ddl/03_indexes.sql` output |
-| Reporting, summary and protected views | `database/ddl/04_views.sql`, its query output, `screenshots/07_phase4/08_views.png` and `12_test_queries.png` |
-| Staging import, cleaning counts and normalized load | `database/dml/05_staging_load.sql`, `06_clean.sql`, `07_load_tables.sql` and log output |
+| Reporting, summary and protected views | `database/ddl/04_views.sql`, `queries/test_queries.sql`, `screenshots/07_phase4/09_views.png` and `10_view_test_queries.png` |
+| Staging import, cleaning counts and normalized load | `database/dml/05_staging_load.sql`, `06_clean.sql`, `07_load_tables.sql`; `screenshots/07_phase4/03_staging_load_counts.png`, `04_cleaning_counts.png` and `05_normalized_row_counts.png` |
 | Constraint rejection tests with Oracle messages | Output of `database/tests/08_constraint_tests.sql` |
-| CASCADE, SET NULL and NO ACTION demonstrations | Output of `database/tests/09_cascade_tests.sql` |
-| Row counts, orphans, joins, `GROUP BY` and subqueries | Output of `database/tests/10_validation.sql` and `queries/test_queries.sql` |
+| CASCADE, SET NULL and NO ACTION demonstrations | `database/tests/09_cascade_tests.sql`; `screenshots/07_phase4/02_foreign_key_delete_rules.png` |
+| Row counts, orphans, joins, `GROUP BY` and subqueries | `database/tests/10_validation.sql`, `queries/test_queries.sql`; `screenshots/07_phase4/06_validation_checks.png`, `08_group_summary.png` and `10_view_test_queries.png` |
 | PDB name visible in test output | Run every Phase IV test script while connected to `I_29289_BLAISE_MOTOTRACK_DB` |
 
 ### Phase V Evidence Map

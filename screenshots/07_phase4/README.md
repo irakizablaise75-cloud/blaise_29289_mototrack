@@ -1,15 +1,18 @@
-# Phase IV Evidence
+# Phase IV Screenshot Evidence
 
-Phase IV evidence is kept as scripts, query output and two view-test PNG screenshots. Run the scripts while connected as `BLAISE_ADMIN` to `I_29289_BLAISE_MOTOTRACK_DB`; the output shows the PDB name.
+The screenshots below are numbered in submission order. Each shows `I_29289_BLAISE_MOTOTRACK_DB` in the SQL Developer title bar.
 
-| Evidence | Script |
+| File | Evidence |
 | --- | --- |
-| Tables, named constraints and indexes | `database/ddl/01_create_tables.sql`, `02_constraints.sql`, `03_indexes.sql` |
-| Before/after execution plan | `database/ddl/03_indexes.sql` |
-| Reporting, summary and protected views | `database/ddl/04_views.sql`, `queries/test_queries.sql`, `08_views.png` and `12_test_queries.png` |
-| Staging import, cleaning and normalized load | `database/dml/05_staging_load.sql`, `06_clean.sql`, `07_load_tables.sql` |
-| Constraint rejection tests | `database/tests/08_constraint_tests.sql` |
-| CASCADE, SET NULL and NO ACTION demonstrations | `database/tests/09_cascade_tests.sql` |
-| Row counts, orphans, joins, `GROUP BY` and subqueries | `database/tests/10_validation.sql` and `queries/test_queries.sql` |
+| `01_tables_and_constraints.png` | Created tables and named constraints |
+| `02_foreign_key_delete_rules.png` | Foreign-key decision table with `CASCADE`, `SET NULL` and `NO ACTION` |
+| `03_staging_load_counts.png` | SQL*Loader staging counts against expected source rows |
+| `04_cleaning_counts.png` | Cleaning counts for missing revenue, maintenance and energy cost |
+| `05_normalized_row_counts.png` | Normalized row counts for `DAILY_OPERATIONS`, `RIDERS`, `SOURCE_GROUP` and `MAINTENANCE_TYPE` |
+| `06_validation_checks.png` | Validation checks for orphans, duplicate keys and invalid fuel/electric split |
+| `07_constraint_status.png` | Enabled and validated constraint status counts |
+| `08_group_summary.png` | Source-group daily rows and rider counts |
+| `09_views.png` | Reporting, summary and protected `VW_` views |
+| `10_view_test_queries.png` | Join, `GROUP BY`, subquery and view test output |
 
 The execution-plan evidence comes from `database/ddl/03_indexes.sql`, which drops the project indexes before the BEFORE plan so the comparison works on repeated runs. The BEFORE plan is `TABLE ACCESS FULL` (plan hash `4155330671`, cost 11); the AFTER plan is `INDEX RANGE SCAN` on `IDX_DAILY_SOURCE_GROUP` (plan hash `2110853513`, cost 3).
