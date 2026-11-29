@@ -12,7 +12,7 @@ P
 I_29289_BLAISE_MOTOTRACK_DB
 NORMAL_PROCEDURES_AND_FUNCTIONS
 rider/day/event added; update=UPDATED; profit=3900; count=1; valid=Y
-rider_id=743; daily_id=66745; event_id=82; status=UPDATED; complete_count=1; profit=3900; rider_profit=3900; snapshot=3900; valid=Y
+rider_id=745; daily_id=66749; event_id=83; status=UPDATED; complete_count=1; profit=3900; rider_profit=3900; snapshot=3900; valid=Y
 Y
 
 

@@ -122,6 +122,10 @@ DECLARE
     v_rows       NUMBER;
     v_valid      VARCHAR2(1);
     v_duplicate_sqlcode NUMBER;
+    v_riders_before_rollback NUMBER;
+    v_riders_after_rollback NUMBER;
+    v_days_before_rollback NUMBER;
+    v_days_after_rollback NUMBER;
 
     PROCEDURE log_result (
         p_test_name IN mototrack_phase5_test_log.test_name%TYPE,
@@ -155,6 +159,9 @@ BEGIN
         10, 30, 5, 100, 20, NULL, NULL, NULL, NULL, NULL, v_daily_id_2);
     v_null_profit := fn_calculate_daily_profit(v_daily_id_2);
 
+    prc_build_profit_snapshot(
+        'BASELINE_FUEL', DATE '1900-01-01', v_rows);
+
     BEGIN
         prc_add_daily_operation(
             'PHASE5_EDGE_29289', 'BASELINE_FUEL', DATE '2023-12-30',
@@ -165,10 +172,27 @@ BEGIN
             v_duplicate_sqlcode := SQLCODE;
     END;
 
-    prc_build_profit_snapshot(
-        'BASELINE_FUEL', DATE '1900-01-01', v_rows);
+    SELECT COUNT(*)
+    INTO v_riders_before_rollback
+    FROM riders
+    WHERE rider_id = v_rider_id;
+
+    SELECT COUNT(*)
+    INTO v_days_before_rollback
+    FROM daily_operations
+    WHERE rider_id = v_rider_id;
 
     ROLLBACK TO phase5_edge_start;
+
+    SELECT COUNT(*)
+    INTO v_riders_after_rollback
+    FROM riders
+    WHERE rider_id = v_rider_id;
+
+    SELECT COUNT(*)
+    INTO v_days_after_rollback
+    FROM daily_operations
+    WHERE rider_id = v_rider_id;
 
     log_result(
         'EDGE_ZERO_AMOUNTS_ACCEPTED',
@@ -186,6 +210,21 @@ BEGIN
         'ORA-20016 for second rider/group/date row',
         'SQLCODE=' || v_duplicate_sqlcode,
         CASE WHEN v_duplicate_sqlcode = -20016 THEN 'Y' ELSE 'N' END);
+
+    log_result(
+        'ROLLBACK_AFTER_DUPLICATE_FAILURE',
+        'caller rollback removes earlier test writes after a later step fails',
+        'duplicate_sqlcode=' || v_duplicate_sqlcode
+          || '; riders_before=' || v_riders_before_rollback
+          || '; riders_after=' || v_riders_after_rollback
+          || '; days_before=' || v_days_before_rollback
+          || '; days_after=' || v_days_after_rollback,
+        CASE WHEN v_duplicate_sqlcode = -20016
+                  AND v_riders_before_rollback = 1
+                  AND v_riders_after_rollback = 0
+                  AND v_days_before_rollback = 2
+                  AND v_days_after_rollback = 0
+             THEN 'Y' ELSE 'N' END);
 
     log_result(
         'EDGE_EMPTY_SNAPSHOT',
