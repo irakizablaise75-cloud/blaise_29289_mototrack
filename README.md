@@ -98,7 +98,7 @@ After all three imports succeed, run `database/run_phase4.sql` from the reposito
 
 The earlier scripts under `03_sql/` remain as the original Phase IV working set, but now use the same student headers, named constraints, tablespaces and read-only views as the submission copies; the `database/` and `queries/` folders are the copies required by the exam. The normalized load is re-runnable after the staging data is imported. Before re-importing any CSV, truncate its matching staging table to avoid appending duplicate staging rows. Expected results are 1,480 baseline rows, 1,150 transition-control rows, 88 electric rows, 119 riders and 2,718 daily rows.
 
-Run the script output, constraint status, referential-action tests, execution plans and view queries while connected to the PDB; the output shows the PDB name. Phase IV evidence is described in `screenshots/07_phase4/README.md`. The design evidence is `docs/design/erd.png`, `docs/design/erd.svg` and the updated `docs/design/data_dictionary.md`.
+Run the script output, constraint status, referential-action tests, execution plans and view queries while connected to the PDB; the output shows the PDB name. `screenshots/07_phase4/` retains the two view-test screenshots, `08_views.png` and `12_test_queries.png`, and its README describes the rest of the evidence. The design evidence is `docs/design/erd.png`, `docs/design/erd.svg` and the updated `docs/design/data_dictionary.md`.
 
 ## Phase V — PL/SQL Development
 
@@ -146,7 +146,7 @@ The project will use Microsoft Power BI to create interactive dashboards from th
 │   ├── 04_archive_logging/
 │   ├── 05_em_express/
 │   ├── 06_verification/
-│   ├── 07_phase4/                    (evidence map; PNG screenshots removed)
+│   ├── 07_phase4/                    (evidence map and two view-test screenshots)
 │   └── 08_phase5/                    (Phase V evidence map; logs are in tests/results/)
 ├── plsql/
 │   ├── README.md

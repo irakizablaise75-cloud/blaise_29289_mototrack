@@ -16,7 +16,7 @@
 - [x] Phase V required PL/SQL features implemented and demonstrated (`plsql/`, `tests/`, `tests/results/`).
 - [ ] Phase VI triggers, business restrictions and audit logs tested.
 - [ ] Innovation requirement confirmed with instructor and demonstrated.
-- [x] Phase III screenshots and Phase IV script/test evidence added.
+- [x] Phase III screenshots and Phase IV script/test evidence added, including the two view-test screenshots.
 
 ### Phase III Evidence Map
 
@@ -37,7 +37,7 @@
 | Physical data dictionary with all column rules and FK decisions | `docs/design/data_dictionary.md` |
 | Tables, named constraints and indexes | `database/ddl/01_create_tables.sql`, `02_constraints.sql`, `03_indexes.sql` |
 | Before/after execution plan with one-line index justifications | `database/ddl/03_indexes.sql` output |
-| Reporting, summary and protected views | `database/ddl/04_views.sql` and its query output |
+| Reporting, summary and protected views | `database/ddl/04_views.sql`, its query output, `screenshots/07_phase4/08_views.png` and `12_test_queries.png` |
 | Staging import, cleaning counts and normalized load | `database/dml/05_staging_load.sql`, `06_clean.sql`, `07_load_tables.sql` and log output |
 | Constraint rejection tests with Oracle messages | Output of `database/tests/08_constraint_tests.sql` |
 | CASCADE, SET NULL and NO ACTION demonstrations | Output of `database/tests/09_cascade_tests.sql` |
