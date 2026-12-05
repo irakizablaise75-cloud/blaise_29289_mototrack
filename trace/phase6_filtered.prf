@@ -1,0 +1,111 @@
+
+TKPROF: Release 21.0.0.0.0 - Development on Wed Dec 2 19:26:17 2026
+
+Copyright (c) 1982, 2021, Oracle and/or its affiliates.  All rights reserved.
+
+Trace file: C:\APP\diag\rdbms\orcl\orcl\trace\orcl_ora_21484_PHASE6_FILTERED.trc
+Sort options: exeela  fchela  
+********************************************************************************
+count    = number of times OCI procedure was executed
+cpu      = cpu time in seconds executing 
+elapsed  = elapsed time in seconds executing
+disk     = number of physical reads of buffers from disk
+query    = number of buffers gotten for consistent read
+current  = number of buffers gotten in current mode (usually for update)
+rows     = number of rows processed by the fetch or execute call
+********************************************************************************
+
+SELECT /*+ INDEX(daily_operations) */ rider_id, SUM(revenue_kes)
+FROM daily_operations
+WHERE source_group = 'TRANSITION_CONTROL_FUEL'
+GROUP BY rider_id
+
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse        1      0.01       0.02          0          0          0           0
+Execute      1      0.00       0.00          0          0          0           0
+Fetch        9      0.00       0.00          0         22          0         108
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total       11      0.02       0.02          0         22          0         108
+
+Misses in library cache during parse: 1
+Optimizer mode: ALL_ROWS
+Parsing user id: 108  
+Number of plan statistics captured: 1
+
+Rows (1st) Rows (avg) Rows (max)  Row Source Operation
+---------- ---------- ----------  ---------------------------------------------------
+       108        108        108  HASH GROUP BY (cr=22 pr=0 pw=0 time=2876 us starts=1 cost=21 size=3094 card=119)
+      1150       1150       1150   TABLE ACCESS BY INDEX ROWID BATCHED DAILY_OPERATIONS (cr=22 pr=0 pw=0 time=3700 us starts=1 cost=20 size=29900 card=1150)
+      1150       1150       1150    INDEX RANGE SCAN IDX_DAILY_SOURCE_GROUP (cr=7 pr=0 pw=0 time=1366 us starts=1 cost=6 size=0 card=1150)(object id 76397)
+
+********************************************************************************
+
+SELECT /*+ INDEX(daily_operations) */ COUNT(*)
+FROM daily_operations
+WHERE operating_date >= DATE '2023-01-01'
+
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse        1      0.00       0.00          0          0          0           0
+Execute      1      0.00       0.00          0          0          0           0
+Fetch        2      0.00       0.00          0         17          0           1
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total        4      0.00       0.00          0         17          0           1
+
+Misses in library cache during parse: 0
+Optimizer mode: ALL_ROWS
+Parsing user id: 108  
+Number of plan statistics captured: 1
+
+Rows (1st) Rows (avg) Rows (max)  Row Source Operation
+---------- ---------- ----------  ---------------------------------------------------
+         1          1          1  SORT AGGREGATE (cr=17 pr=0 pw=0 time=1438 us starts=1)
+      2718       2718       2718   INDEX FULL SCAN IDX_DAILY_GROUP_DATE_ACTIVITY (cr=17 pr=0 pw=0 time=1463 us starts=1 cost=17 size=21744 card=2718)(object id 76400)
+
+
+
+
+********************************************************************************
+
+OVERALL TOTALS FOR ALL NON-RECURSIVE STATEMENTS
+
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse        2      0.01       0.02          0          0          0           0
+Execute      2      0.00       0.00          0          0          0           0
+Fetch       11      0.01       0.00          0         39          0         109
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total       15      0.02       0.02          0         39          0         109
+
+Misses in library cache during parse: 1
+
+
+OVERALL TOTALS FOR ALL RECURSIVE STATEMENTS
+
+call     count       cpu    elapsed       disk      query    current        rows
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+Parse        7      0.00       0.00          0          0          0           0
+Execute      7      0.00       0.00          0          0          0           0
+Fetch        7      0.00       0.00          0         14          0           7
+------- ------  -------- ---------- ---------- ---------- ----------  ----------
+total       21      0.00       0.00          0         14          0           7
+
+Misses in library cache during parse: 0
+
+    2  user  SQL statements in session.
+    1  internal SQL statements in session.
+    3  SQL statements in session.
+********************************************************************************
+Trace file: C:\APP\diag\rdbms\orcl\orcl\trace\orcl_ora_21484_PHASE6_FILTERED.trc
+Trace file compatibility: 12.2.0.0
+Sort options: exeela  fchela  
+       1  session in tracefile.
+       2  user  SQL statements in trace file.
+       1  internal SQL statements in trace file.
+       3  SQL statements in trace file.
+       3  unique SQL statements in trace file.
+     104  lines in trace file.
+       0  elapsed seconds in trace file.
+
+
