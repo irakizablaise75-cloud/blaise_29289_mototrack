@@ -115,4 +115,4 @@ user, and expected `ORA-00942` denial.
 
 ![Phase VI audit log](../screenshots/Screenshot%202026-12-05%20205100.png)
 
-![Phase VI blocked-user privilege test](../screenshots/Screenshot%202026-12-05%20205955.png)
+![Phase VI blocked-user privilege test](../screenshots/09_phase6/03_privilege_denied.png)
