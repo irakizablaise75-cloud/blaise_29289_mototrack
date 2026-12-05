@@ -111,8 +111,8 @@ SQL-injection checks. The audit capture shows the PDB, user, operation, and
 allowed or denied outcome. The privilege-test capture shows the PDB, blocked
 user, and expected `ORA-00942` denial.
 
-![Phase VI test results](../screenshots/Screenshot%202026-12-05%20205012.png)
+![Phase VI test results](../screenshots/09_phase6/01_security_test_results.png)
 
-![Phase VI audit log](../screenshots/Screenshot%202026-12-05%20205100.png)
+![Phase VI audit log](../screenshots/09_phase6/02_audit_log.png)
 
 ![Phase VI blocked-user privilege test](../screenshots/09_phase6/03_privilege_denied.png)
