@@ -9,7 +9,7 @@
 - [x] Phase 0 presentation prepared and pushed to GitHub.
 - [x] Phase 0 README, research log and proposal pushed to GitHub.
 - [ ] Registration date and proposal email proof recorded in `docs/proposal/phase0_submission_evidence.md`.
-- [ ] Phase I diagram and explanation completed independently by student (AI prohibited) — in progress, not pushed yet.
+- [x] Phase I diagram and explanation completed independently by student (AI prohibited); deliverables are in docs/business_process/.
 - [x] Phase II data sourcing, dataset card, normalization, ERD and data dictionary completed (`data/raw/`, `data/dataset_card.md`, `docs/design/`).
 - [x] Phase III Oracle PDB created and tested.
 - [x] Phase IV tables, constraints and data loading tested. Scripts, ERD, data dictionary, loading controls and test queries are in place.
