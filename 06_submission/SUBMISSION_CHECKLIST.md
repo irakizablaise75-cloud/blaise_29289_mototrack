@@ -8,14 +8,14 @@
 - [x] Phase 0 proposal completed and formatted to course requirements.
 - [x] Phase 0 presentation prepared and pushed to GitHub.
 - [x] Phase 0 README, research log and proposal pushed to GitHub.
-- [ ] Registration date and proposal email proof recorded in `docs/proposal/phase0_submission_evidence.md`.
-- [x] Phase I diagram and explanation completed independently by student (AI prohibited); deliverables are in docs/business_process/.
+- [ ] Human evidence pending: registration date and proposal email proof in `docs/proposal/phase0_submission_evidence.md`.
+- [x] Phase I diagram and explanation completed independently by student (AI prohibited); deliverables are in `docs/business_process/`.
 - [x] Phase II data sourcing, dataset card, normalization, ERD and data dictionary completed (`data/raw/`, `data/dataset_card.md`, `docs/design/`).
 - [x] Phase III Oracle PDB created and tested.
 - [x] Phase IV tables, constraints and data loading tested. Scripts, ERD, data dictionary, loading controls and test queries are in place.
 - [x] Phase V required PL/SQL features implemented and demonstrated (`plsql/`, `tests/`, `tests/results/`).
-- [ ] Phase VI triggers, business restrictions and audit logs tested.
-- [ ] Innovation requirement confirmed with instructor and demonstrated.
+- [x] Phase VI triggers, business restrictions and audit logs implemented; run `plsql/run_phase6.sql` and `tests/02_phase6_security_tests.sql`.
+- [ ] Human evidence pending: final instructor confirmation and live classroom demonstration. Power BI source, documentation and available visual screenshots are prepared in `innovation/`.
 - [x] Phase III screenshots and Phase IV script/test evidence added, including ten clearly named Phase IV screenshots.
 
 ### Phase III Evidence Map
@@ -55,6 +55,6 @@
 | Normal, edge, invalid and rollback tests | `tests/01_phase5_package_tests.sql`; `tests/results/` |
 | Text evidence with PDB name | `tests/results/` |
 
-- [ ] Final documentation and presentation completed.
+- [x] Final documentation and presentation completed. Power BI guide, pipeline and final 10-slide presentation are prepared.
 - [x] All required Phase IV code committed to GitHub.
 - [ ] Original `03_sql/` working scripts and root PDFs are corrected but not staged for commit.

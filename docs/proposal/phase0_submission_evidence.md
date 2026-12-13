@@ -7,7 +7,7 @@
 
 ## Links
 
-- **GitHub repository:** https://github.com/irakizablaise75-cloud/blaise_29289_mototrack.git
+- **GitHub repository:** https://github.com/irakizablaise75-cloud/blaise_29289_mototrack
 - **Topic registration sheet:** https://docs.google.com/spreadsheets/d/1_1qbXviAAwHAzxWR6G_f31yzB6ks7sV1-HgwAgbdVA/edit?usp=sharing
 - **Instructor email:** eric.maniraguha@auca.ac.rw
 

@@ -1,0 +1,92 @@
+// =====================================================================
+// MotoTrack - Power BI DAX measures
+// Student: Irakiza Blaise | ID: 29289 | Group: I
+// Project: MotoTrack | PDB: I_29289_BLAISE_MOTOTRACK_DB
+// Paste each block with Modeling > New measure.
+// Table and column names match the imported Oracle views.
+// =====================================================================
+
+
+// ---------- Fleet KPIs ----------
+
+Total Revenue = SUM ( VW_DAILY_PERFORMANCE[REVENUE_KES] )
+
+Total Cost = SUM ( VW_DAILY_PERFORMANCE[TOTAL_COST_KES] )
+
+Total Profit = SUM ( VW_DAILY_PERFORMANCE[PROFIT_KES] )
+
+Active Days = COUNTROWS ( VW_DAILY_PERFORMANCE )
+
+Complete Days =
+COUNTROWS (
+    FILTER (
+        VW_DAILY_PERFORMANCE,
+        NOT ISBLANK ( VW_DAILY_PERFORMANCE[PROFIT_KES] )
+    )
+)
+
+Data Completeness % = DIVIDE ( [Complete Days], [Active Days] )
+
+Profit Margin % = DIVIDE ( [Total Profit], [Total Revenue] )
+
+Average Daily Profit = DIVIDE ( [Total Profit], [Complete Days] )
+
+Active Riders = DISTINCTCOUNT ( VW_DAILY_PERFORMANCE[RIDER_CODE] )
+
+
+// ---------- Per-kilometre measures ----------
+
+Total Distance (km) = SUM ( VW_DAILY_PERFORMANCE[DISTANCE_KM] )
+
+Revenue per Km = DIVIDE ( [Total Revenue], [Total Distance (km)] )
+
+Cost per Km = DIVIDE ( [Total Cost], [Total Distance (km)] )
+
+Complete Distance (km) =
+CALCULATE (
+    SUM ( VW_DAILY_PERFORMANCE[DISTANCE_KM] ),
+    NOT ISBLANK ( VW_DAILY_PERFORMANCE[PROFIT_KES] )
+)
+
+Profit per Km = DIVIDE ( [Total Profit], [Complete Distance (km)] )
+
+
+// ---------- Rider ranking and comparison ----------
+
+Rider Profit Rank =
+IF (
+    HASONEVALUE ( VW_PBI_RIDER_DIM[RIDER_CODE] ),
+    RANKX (
+        ALLSELECTED ( VW_PBI_RIDER_DIM[RIDER_CODE] ),
+        [Total Profit],
+        ,
+        DESC,
+        DENSE
+    )
+)
+
+Profit Share of Selected Groups =
+DIVIDE (
+    [Total Profit],
+    CALCULATE ( [Total Profit], ALLSELECTED ( VW_PBI_GROUP_DIM ) )
+)
+
+
+// ---------- Weekday analysis ----------
+
+Weekend Profit = CALCULATE ( [Total Profit], DimDate[Is Weekend] = TRUE )
+
+Weekday Profit = CALCULATE ( [Total Profit], DimDate[Is Weekend] = FALSE )
+
+
+// ---------- Security audit (optional page) ----------
+
+Audit Attempts = COUNTROWS ( VW_PBI_SECURITY_AUDIT )
+
+Denied Attempts =
+CALCULATE ( [Audit Attempts], VW_PBI_SECURITY_AUDIT[RESULT] = "DENIED" )
+
+Allowed Attempts =
+CALCULATE ( [Audit Attempts], VW_PBI_SECURITY_AUDIT[RESULT] = "ALLOWED" )
+
+Denied % = DIVIDE ( [Denied Attempts], [Audit Attempts] )

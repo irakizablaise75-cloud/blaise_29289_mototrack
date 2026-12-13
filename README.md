@@ -2,10 +2,13 @@
 
 **Student:** Irakiza Blaise  
 **Student ID:** 29289  
+**Group:** I  
+**PDB:** `I_29289_BLAISE_MOTOTRACK_DB`  
 **Course:** INSY 8311 – Database Development with PL/SQL  
 **Instructor:** Eric Maniraguha  
 **Institution:** Adventist University of Central Africa (AUCA)  
 **Academic year:** 2026–2027
+**GitHub repository:** https://github.com/irakizablaise75-cloud/blaise_29289_mototrack
 
 ## Problem Statement
 
@@ -106,9 +109,87 @@ The Phase V submission follows the exam folder layout: `plsql/README.md`, `plsql
 
 Run `@tests/01_phase5_package_tests.sql` next; it records normal, edge, invalid and rollback results in `MOTOTRACK_PHASE5_TEST_LOG`. Run the numbered scripts in `tests/evidence/` to spool the recorded results and window-function output to `tests/results/`; each log shows the PDB name. Design answers are in `plsql/README.md`.
 
+## Phase VI — Advanced Programming and Auditing
+
+Run `@plsql/run_phase6.sql` as `BLAISE_ADMIN` to create the holidays table,
+security audit table, restriction function, audit procedure, simple triggers
+and the compound trigger. Then run `@tests/02_phase6_security_tests.sql` and
+`@queries/phase6_audit_queries.sql` to demonstrate denials and audit entries.
+
+If the database administrator allows role creation, run
+`@plsql/triggers/04_security_roles.sql`. Use `trace/run_phase6_trace.sql` and
+`trace/TKPROF_README.txt` to create and format two trace transactions.
+The report is in `docs/phase6_report.md` and `docs/phase6_report.pdf`.
+
 ## Innovation
 
-The project will use Microsoft Power BI to create interactive dashboards from the Oracle reporting views. Operators will be able to review daily income, cost trends, per-kilometre cost, and profitability by study group.
+MotoTrack uses Microsoft Power BI as its analytics innovation. Power BI reads the
+Oracle reporting views and presents KPIs, daily revenue and cost trends,
+profitability, and comparisons between fuel and electric groups. The business
+rules remain in Oracle PL/SQL and the Phase VI triggers continue to protect
+business tables even when Power BI data is refreshed.
+
+Build steps, the data model, every DAX measure and the live-demo script are in
+[innovation/POWERBI_GUIDE.md](innovation/POWERBI_GUIDE.md). Run
+`innovation/sql/00_powerbi_objects.sql` first, then follow the guide. See
+[innovation/README.md](innovation/README.md) for the connection, refresh and
+security setup.
+
+The innovation is not a substitute for the Oracle database: Power BI is
+read-only and uses the reporting views. All inserts and updates are still
+validated by the Phase V procedures/functions and protected by the Phase VI
+triggers. Use the read-only `MOTOTRACK_REPORT` account for the live dashboard,
+and never commit a database password or connection secret.
+
+## Business Process
+
+The Phase I business process was modeled manually in Lucidchart, approved for
+the project, and published so it can be viewed with the link below:
+
+- [Published Lucidchart diagram](https://lucid.app/lucidchart/befea37d-26d0-426a-a458-4f6783f43959/view)
+- [Business process explanation](docs/business_process/README.md)
+- Diagram exports: [PNG](docs/business_process/business_process.png) and
+  [PDF](docs/business_process/business_process.pdf)
+
+## Data Pipeline
+
+The complete pipeline is shown in
+[docs/pipeline/data_pipeline.png](docs/pipeline/data_pipeline.png):
+
+1. Mendeley raw daily CSV files enter `data/raw/daily_data/`.
+2. Dataset quality issues and field mappings are recorded in `data/dataset_card.md`.
+3. The source data is normalised to 3NF; the ERD and data dictionary define the physical model.
+4. Oracle PDB setup creates the project PDB, administrator and tablespaces.
+5. Phase IV staging, cleaning, constraints and normalized loading prepare the fact and lookup tables.
+6. Phase V procedures, functions, package logic and window analyses produce financial results.
+7. Phase VI triggers enforce weekday and holiday restrictions and write allowed/denied audit attempts.
+8. Power BI connects to the read-only reporting views and displays the final results.
+
+## Challenges
+
+- Cleaning inconsistent and incomplete source values required explicit
+  mappings, deduplication checks and complete-day calculations rather than
+  assuming that every source row was financially usable.
+- Normalising rider, group and maintenance data required resolving foreign-key
+  relationships and delete policies before loading normalized facts.
+- Phase VI date-sensitive tests had to use explicit test dates and rollback
+  techniques so weekday, weekend and holiday behavior remained repeatable.
+- Autonomous transaction auditing was needed so denied DML could roll back while
+  the audit record remained committed.
+- TKPROF comparisons involved different queries and cache conditions, so
+  conclusions were limited to candidate indexes and further controlled testing.
+
+## Future Work
+
+- Publish the Power BI dashboard to a secure workspace and configure scheduled
+  refresh through an approved Oracle gateway.
+- Extend the holiday load with a DBA-maintained annual holiday source.
+- Add a formal role approval matrix and separate operational and reporting
+  database accounts.
+- Replace non-production database credentials with Oracle Wallet or secret
+  management and row-level Power BI security.
+- Add a controlled before-and-after TKPROF test using identical representative
+  queries and comparable cache conditions.
 
 ## Repository Structure
 
@@ -166,11 +247,20 @@ The project will use Microsoft Power BI to create interactive dashboards from th
 │   │   └── daily_data/                   (source copy and README for provenance)
 │   └── raw/
 │       └── daily_data/                   (source README and three CSV load inputs)
+├── innovation/
+│   ├── README.md
+│   ├── MototrackOracleViews.pq
+│   └── screenshots/
 └── docs/
     ├── research/
     │   └── research_log.md
     ├── proposal/
     │   └── proposal.md
+    ├── business_process/
+    │   └── README.md
+    ├── pipeline/
+    │   ├── data_pipeline.svg
+    │   └── data_pipeline.png
     ├── design/
     │   ├── normalization.md
     │   ├── data_dictionary.md
@@ -178,7 +268,9 @@ The project will use Microsoft Power BI to create interactive dashboards from th
     │   ├── erd.png
     │   └── phase_ii_checklist.md
     └── presentation/
-        └── MotoTrack_Phase0_Presentation.pptx
+        ├── MotoTrack_Phase0_Presentation.pptx
+        ├── I_29289_Irakiza_MotoTrack_presentation.pptx
+        └── GrpI_29289_Irakiza_MotoTrack_presentation.pptx
 ```
 
 ## Project Scope
