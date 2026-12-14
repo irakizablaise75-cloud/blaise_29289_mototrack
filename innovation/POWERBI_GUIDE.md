@@ -31,7 +31,7 @@ business rules and triggers.
 4. Import `VW_DAILY_PERFORMANCE`, `VW_PBI_RIDER_DIM`, `VW_PBI_GROUP_DIM`.
 5. Create `DimDate` from section 5 and mark it as a date table.
 6. Create the three relationships from section 6.
-7. Add the measures from `mototrack_measures.dax`.
+7. Add the measures shown in section 7 below.
 8. Build page 1 from section 8 (cards, line chart, group column, slicers).
 9. Compare the cards with the expected values in section 9.
 10. Save the `.pbix` and take the screenshots listed in section 11.
@@ -200,8 +200,7 @@ Rules:
 ## 7. Add the measures
 
 **Modeling > New measure** for each item below, or paste them from
-[`mototrack_measures.dax`](mototrack_measures.dax). Use **Home > Enter data** is
-not needed; measures live in the model.
+Use **Home > Enter data** is not needed; measures live in the model.
 
 ### Fleet KPIs
 

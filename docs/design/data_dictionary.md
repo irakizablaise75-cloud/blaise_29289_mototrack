@@ -17,7 +17,7 @@ This is the **physical** data dictionary for the Oracle implementation. Phase II
 | `DAILY_OPERATIONS` | One row per rider, group and date | Daily facts depend on the full key; powertrain-specific measures are nullable and mutually exclusive |
 | `MAINTENANCE_TYPE` | One row per maintenance category | Removes the transitive dependency `type_code → type_name, description` |
 | `MAINTENANCE_EVENTS` | Optional manually entered event | Separates event detail from the daily maintenance aggregate |
-| `AUDIT_LOG` | One row per daily-row change | Standalone governance table used by the optional original `03_sql/` trigger; no foreign key by design |
+| `AUDIT_LOG` | One row per daily-row change | Standalone governance table used by the Phase VI audit trigger; no foreign key by design |
 | `STG_DAILY_*` | One row per raw CSV record | Text-only load tables; no business constraints so no source row is rejected during import |
 
 ### 1.1 Key strategy
@@ -183,7 +183,7 @@ Oracle supports `ON DELETE CASCADE` and `ON DELETE SET NULL`. `NO ACTION` is the
 | `IDX_DAILY_GROUP_DATE_ACTIVITY` | `DAILY_OPERATIONS(SOURCE_GROUP, OPERATING_DATE, RIDER_ID)` | Composite index for group-and-date range reports; its leading column also covers the group FK |
 | `IDX_RIDERS_CODE_UPPER` | `RIDERS(UPPER(RIDER_CODE))` | Function-based index for case-insensitive rider-code lookup |
 
-`03_indexes.sql` drops the six project indexes before capturing the BEFORE plan, so the comparison is valid on every run. For the 88-row electric-group query, the BEFORE plan is `TABLE ACCESS FULL` (cost 11, plan hash `4155330671`) and the AFTER plan is `INDEX RANGE SCAN` on `IDX_DAILY_SOURCE_GROUP` (cost 3, plan hash `2110853513`). The results are produced by `database/ddl/03_indexes.sql`.
+The execution-plan evidence compares the 88-row electric-group query before and after the project index is created. The BEFORE plan is `TABLE ACCESS FULL` (cost 11, plan hash `4155330671`) and the AFTER plan is `INDEX RANGE SCAN` on `IDX_DAILY_SOURCE_GROUP` (cost 3, plan hash `2110853513`).
 
 ## 6. Views
 
@@ -241,4 +241,4 @@ The profiled source files are already clean, so `06_clean.sql` is expected to re
 3. Missing financial values remain `NULL`; profit is calculated only on financially complete days.
 4. Rider-to-group is a dated many-to-many relationship: one rider appears in several groups and one group contains many riders. It is resolved by the junction-style fact table `DAILY_OPERATIONS` through `(RIDER_ID, SOURCE_GROUP, OPERATING_DATE)`; no separate trip-level M:N table exists.
 5. Daily maintenance is an aggregate and is never copied into `MAINTENANCE_EVENTS`.
-6. `AUDIT_LOG` is used by the optional original `03_sql/` audit trigger and has no foreign key by design.
+6. `AUDIT_LOG` is used by the Phase VI audit trigger and has no foreign key by design.

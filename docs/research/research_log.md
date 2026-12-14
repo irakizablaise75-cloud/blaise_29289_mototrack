@@ -28,4 +28,4 @@ All six sources were read in full and verified against publisher records and abs
 - **Licence:** CC BY 4.0
 - **Institutions:** EED Advisory, Clean Air Taskforce, Stellenbosch University
 
-The dataset is used for educational analysis. The three original daily CSVs under `data/raw/daily_data/` are retained unchanged and loaded into separate staging tables; copies are also kept under `data/original/daily_data/` for provenance. Trip-level CSVs, the archive ZIP and a legacy derived extract were removed from the working project to keep its data scope limited to daily summaries. The DOI and publisher URL above identify the complete source. Attribution is provided in this log, the dataset card and the project README.
+The dataset is used for educational analysis. The three original daily CSVs under `data/raw/daily_data/` are retained unchanged and loaded into separate staging tables. Trip-level CSVs, the archive ZIP and derived extracts were removed from the working project to keep its data scope limited to daily summaries. The DOI and publisher URL above identify the complete source. Attribution is provided in this log, the dataset card and the project README.

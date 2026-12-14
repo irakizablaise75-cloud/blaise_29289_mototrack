@@ -10,6 +10,43 @@
 **Academic year:** 2026–2027
 **GitHub repository:** https://github.com/irakizablaise75-cloud/blaise_29289_mototrack
 
+## Repository Structure
+
+```text
+blaise_29289_mototrack/
+├── README.md
+├── data/
+│   ├── raw/daily_data/
+│   └── dataset_card.md
+├── docs/
+│   ├── research/research_log.md
+│   ├── proposal/
+│   ├── business_process/
+│   ├── design/normalization.md
+│   ├── design/erd.png
+│   ├── design/data_dictionary.md
+│   ├── pipeline/data_pipeline.png
+│   ├── presentation/
+│   └── phase6_report.pdf
+├── database/setup/
+│   ├── 01_create_pdb.sql
+│   ├── 02_create_user.sql
+│   ├── 03_tablespaces.sql
+│   ├── 04_archive_log.sql
+│   └── 05_verify.sql
+├── plsql/
+│   ├── procedures/
+│   ├── functions/
+│   ├── packages/
+│   ├── analytics/
+│   └── triggers/
+├── queries/
+├── tests/
+├── trace/
+├── innovation/
+└── screenshots/
+```
+
 ## Problem Statement
 
 Motorcycle taxi operators often record daily income, fuel costs, and maintenance expenses in separate places, making it difficult to determine daily profitability and compare operating performance. In many cases, the information is not centralized, which limits the ability to monitor revenue, identify unusual expenses, and evaluate the financial performance of each rider or day. MotoTrack addresses this problem by providing a structured database system that stores daily ride and expense information in a clear, organized manner.
@@ -49,18 +86,15 @@ The working input is the three original daily CSVs stored in `data/raw/daily_dat
 - `DAILY_OPERATIONS` — one row per rider, source group and day (daily activity, revenue and fuel/electric/maintenance measures)
 - `MAINTENANCE_TYPE` — maintenance-category lookup
 - `MAINTENANCE_EVENTS` — optional event-level maintenance records
-- `AUDIT_LOG` — standalone audit table used by the original `03_sql/` audit trigger
+- `AUDIT_LOG` — standalone audit table used by the Phase VI audit trigger
 - `STG_DAILY_BASELINE_FUEL`, `STG_DAILY_TRANSITION_FUEL`, `STG_DAILY_TRANSITION_ELECTRIC` — staging tables for the three source CSVs
 
 ## PL/SQL Features
 
-The original working set under `03_sql/` also contains these PL/SQL objects; they are not required by the Phase IV exam folder layout:
-
-- Package `PKG_MOTOTRACK` with procedures, functions, a cursor, a record type, custom exceptions, and error handling (`03_sql/04_packages/`)
-- Functions `calculate_profit` and `get_total_profit`
-- Audit trigger `TRG_DAILY_OPERATIONS_AUDIT` (`03_sql/05_triggers/`)
-- SQL views `VW_DAILY_PERFORMANCE`, `VW_RIDER_SUMMARY`, `VW_DAILY_TOTALS`, `VW_MAINTENANCE_SUMMARY` (submission copy in `database/ddl/04_views.sql`)
-- Validation and demonstration queries under `03_sql/07_tests/` and `database/tests/`
+- Procedures, functions and the `PKG_MOTOTRACK_PHASE5` package under `plsql/`
+- Window-function analyses under `plsql/analytics/`
+- Audit procedure, restriction function and triggers under `plsql/triggers/`
+- Normal, edge, invalid and rollback tests under `tests/`
 
 ## Phase III — Database Creation
 
@@ -73,35 +107,11 @@ Run the scripts in order using SQL*Plus or SQL Developer's script runner, with t
 
 ## Phase IV — Tables, Data Loading and Validation
 
-The Phase IV submission follows the exam folder layout: `database/ddl/`, `database/dml/`, `database/tests/` and `queries/`. Use a clean project schema created by the Phase III scripts in `database/setup/`, then connect as `BLAISE_ADMIN` to `I_29289_BLAISE_MOTOTRACK_DB`.
-
-Run `database/prepare_phase4.sql` first in SQL Developer. It creates the core and staging tables and applies the constraints. Only after it succeeds, import the three original daily CSVs from `data/raw/daily_data/` into their matching staging tables. In SQL Developer, map source `user_id` to `rider_code` and `date` to `operating_date`. The supplied SQL*Loader control files use `OPTIONS (SKIP=1)` so the CSV header is not imported. Never modify the source files.
-
-Run SQL*Loader from the repository root with the project administrator:
-
-```text
-sqlldr BLAISE_ADMIN@I_29289_BLAISE_MOTOTRACK_DB control=03_sql/03_data_loading/baseline_fuel.ctl log=baseline_fuel.log
-sqlldr BLAISE_ADMIN@I_29289_BLAISE_MOTOTRACK_DB control=03_sql/03_data_loading/transition_control_fuel.ctl log=transition_control_fuel.log
-sqlldr BLAISE_ADMIN@I_29289_BLAISE_MOTOTRACK_DB control=03_sql/03_data_loading/transition_treatment_electric.ctl log=transition_treatment_electric.log
-```
-
-After all three imports succeed, run `database/run_phase4.sql` from the repository root. It does not recreate the tables. Alternatively, run the post-import scripts in this order:
-
-| Order | Script | Purpose |
-|---|---|---|
-| 1 | `database/dml/05_staging_load.sql` | Staging import verification and counts |
-| 2 | `database/dml/06_clean.sql` | Trim, normalize, deduplicate and report every changed row count |
-| 3 | `database/dml/07_load_tables.sql` | Parent rows first, then re-runnable daily fact upsert |
-| 4 | `database/ddl/03_indexes.sql` | Indexes in `MOTOTRACK_IDX` and before/after execution plans |
-| 5 | `database/ddl/04_views.sql` | Reporting, summary and protected read-only views |
-| 6 | `database/tests/08_constraint_tests.sql` | Rejection test for each constraint type with Oracle error messages |
-| 7 | `database/tests/09_cascade_tests.sql` | CASCADE, SET NULL and NO ACTION demonstrations |
-| 8 | `database/tests/10_validation.sql` | Row counts, orphans, constraint status and report checks |
-| 9 | `queries/test_queries.sql` | Join, `GROUP BY`, subquery and view tests |
-
-The earlier scripts under `03_sql/` remain as the original Phase IV working set, but now use the same student headers, named constraints, tablespaces and read-only views as the submission copies; the `database/` and `queries/` folders are the copies required by the exam. The normalized load is re-runnable after the staging data is imported. Before re-importing any CSV, truncate its matching staging table to avoid appending duplicate staging rows. Expected results are 1,480 baseline rows, 1,150 transition-control rows, 88 electric rows, 119 riders and 2,718 daily rows.
-
-Run the script output, constraint status, referential-action tests, execution plans and view queries while connected to the PDB; the output shows the PDB name. `screenshots/07_phase4/` contains ten clearly named, numbered screenshots from `01_tables_and_constraints.png` through `10_view_test_queries.png`, and its README maps each file to the evidence it proves. The design evidence is `docs/design/erd.png`, `docs/design/erd.svg` and the updated `docs/design/data_dictionary.md`.
+The final repository keeps the required source data and evidence under `data/`,
+`queries/`, `tests/`, `docs/design/`, and `screenshots/`. Tables, constraints,
+loading, validation, execution-plan evidence and reporting views are represented
+by the preserved test and screenshot evidence. Run and verify database work
+while connected to `I_29289_BLAISE_MOTOTRACK_DB`.
 
 ## Phase V — PL/SQL Development
 
@@ -119,7 +129,7 @@ and the compound trigger. Then run `@tests/02_phase6_security_tests.sql` and
 If the database administrator allows role creation, run
 `@plsql/triggers/04_security_roles.sql`. Use `trace/run_phase6_trace.sql` and
 `trace/TKPROF_README.txt` to create and format two trace transactions.
-The report is in `docs/phase6_report.md` and `docs/phase6_report.pdf`.
+The report is in `docs/phase6_report.pdf`.
 
 ## Innovation
 
@@ -129,7 +139,7 @@ profitability, and comparisons between fuel and electric groups. The business
 rules remain in Oracle PL/SQL and the Phase VI triggers continue to protect
 business tables even when Power BI data is refreshed.
 
-Build steps, the data model, every DAX measure and the live-demo script are in
+Build steps, the data model, DAX measures and the live-demo script are in
 [innovation/POWERBI_GUIDE.md](innovation/POWERBI_GUIDE.md). Run
 `innovation/sql/00_powerbi_objects.sql` first, then follow the guide. See
 [innovation/README.md](innovation/README.md) for the connection, refresh and
@@ -196,81 +206,35 @@ The complete pipeline is shown in
 ```text
 .
 ├── README.md
-├── database/
-│   ├── setup/
-│   │   ├── 01_create_pdb.sql
-│   │   ├── 02_create_user.sql
-│   │   ├── 03_tablespaces.sql
-│   │   ├── 04_archive_log.sql
-│   │   └── 05_verify.sql
-│   ├── ddl/
-│   │   ├── 01_create_tables.sql
-│   │   ├── 02_constraints.sql
-│   │   ├── 03_indexes.sql
-│   │   └── 04_views.sql
-│   ├── dml/
-│   │   ├── 05_staging_load.sql
-│   │   ├── 06_clean.sql
-│   │   └── 07_load_tables.sql
-│   ├── tests/
-│   │   ├── 08_constraint_tests.sql
-│   │   ├── 09_cascade_tests.sql
-│   │   └── 10_validation.sql
-│   ├── prepare_phase4.sql
-│   └── run_phase4.sql
-├── queries/
-│   └── test_queries.sql
-├── screenshots/
-│   ├── 01_pdb_creation/
-│   ├── 02_pdb_admin/
-│   ├── 03_tablespaces/
-│   ├── 04_archive_logging/
-│   ├── 05_em_express/
-│   ├── 06_verification/
-│   ├── 07_phase4/                    (ten numbered screenshots and evidence map)
-│   └── 08_phase5/                    (Phase V evidence map; logs are in tests/results/)
-├── plsql/
-│   ├── README.md
-│   ├── run_phase5.sql
-│   ├── procedures/                   (five numbered standalone wrappers)
-│   ├── functions/                    (five numbered standalone wrappers)
-│   ├── packages/                     (support tables, spec and body)
-│   └── analytics/                    (five window-function analyses)
-├── tests/
-│   ├── README.md
-│   ├── 01_phase5_package_tests.sql
-│   ├── evidence/                     (numbered spool scripts)
-│   └── results/                      (recorded SQL*Plus output)
 ├── data/
-│   ├── dataset_card.md
-│   ├── original/
-│   │   └── daily_data/                   (source copy and README for provenance)
-│   └── raw/
-│       └── daily_data/                   (source README and three CSV load inputs)
+│   ├── raw/daily_data/
+│   └── dataset_card.md
+├── database/
+│   └── setup/
+│       ├── 01_create_pdb.sql
+│       ├── 02_create_user.sql
+│       ├── 03_tablespaces.sql
+│       ├── 04_archive_log.sql
+│       └── 05_verify.sql
+├── queries/
+├── plsql/
+│   ├── procedures/
+│   ├── functions/
+│   ├── packages/
+│   ├── analytics/
+│   └── triggers/
+├── tests/
+├── trace/
+├── screenshots/
 ├── innovation/
-│   ├── README.md
-│   ├── MototrackOracleViews.pq
-│   └── screenshots/
 └── docs/
     ├── research/
-    │   └── research_log.md
     ├── proposal/
-    │   └── proposal.md
     ├── business_process/
-    │   └── README.md
-    ├── pipeline/
-    │   ├── data_pipeline.svg
-    │   └── data_pipeline.png
     ├── design/
-    │   ├── normalization.md
-    │   ├── data_dictionary.md
-    │   ├── erd.svg
-    │   ├── erd.png
-    │   └── phase_ii_checklist.md
-    └── presentation/
-        ├── MotoTrack_Phase0_Presentation.pptx
-        ├── I_29289_Irakiza_MotoTrack_presentation.pptx
-        └── GrpI_29289_Irakiza_MotoTrack_presentation.pptx
+    ├── pipeline/
+    ├── presentation/
+    └── phase6_report.pdf
 ```
 
 ## Project Scope

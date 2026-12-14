@@ -95,7 +95,6 @@ Profit is reported only when revenue, maintenance, and the applicable fuel or ba
 ## 5. Provenance and scope
 
 - The three original daily CSVs and their source README are retained unchanged in `data/raw/daily_data/`; these are the load inputs.
-- A duplicate of the daily CSVs and README is intentionally kept under `data/original/daily_data/` for provenance.
 - Trip-level CSVs, the downloaded archive and the legacy derived extract were removed to keep the project scoped to daily data. The cited dataset DOI links to the publisher source.
 - The source daily files are aggregated; they do not contain individual trip timestamps, GPS coordinates, or per-trip fares.
 - Daily maintenance is an aggregate, not a maintenance event. Do not copy it into `MAINTENANCE_EVENTS` or add it again to profit.

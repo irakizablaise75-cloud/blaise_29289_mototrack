@@ -25,7 +25,6 @@ Power BI is read-only. It does not bypass Oracle security or business rules.
 | File | Purpose |
 |---|---|
 | `POWERBI_GUIDE.md` | Full step-by-step build and live-demo guide |
-| `mototrack_measures.dax` | Copy-paste DAX measures for every visual |
 | `MototrackOracleViews.pq` | Power Query source template (Oracle connector) |
 | `sql/00_powerbi_objects.sql` | Dimension views, security view and read-only grants |
 | `screenshots/` | Evidence captured during the build and demo |
@@ -77,7 +76,7 @@ If the Oracle connector is unavailable, use `MototrackOracleViews.pq` from
 - Relate `VW_PBI_RIDER_DIM[RIDER_CODE]` and
   `VW_PBI_GROUP_DIM[GROUP_CODE]` to the matching fact columns.
 - Keep all cross-filter directions single.
-- Add the measures from `mototrack_measures.dax`.
+- Add the DAX measures shown in `POWERBI_GUIDE.md`.
 
 ## Suggested dashboard pages
 

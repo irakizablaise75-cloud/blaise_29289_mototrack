@@ -15,4 +15,4 @@ The screenshots below are numbered in submission order. Each shows `I_29289_BLAI
 | `09_views.png` | Reporting, summary and protected `VW_` views |
 | `10_view_test_queries.png` | Join, `GROUP BY`, subquery and view test output |
 
-The execution-plan evidence comes from `database/ddl/03_indexes.sql`, which drops the project indexes before the BEFORE plan so the comparison works on repeated runs. The BEFORE plan is `TABLE ACCESS FULL` (plan hash `4155330671`, cost 11); the AFTER plan is `INDEX RANGE SCAN` on `IDX_DAILY_SOURCE_GROUP` (plan hash `2110853513`, cost 3).
+The execution-plan evidence compares the BEFORE plan (`TABLE ACCESS FULL`) with the AFTER plan (`INDEX RANGE SCAN` on `IDX_DAILY_SOURCE_GROUP`). The repeated-run evidence uses the same project PDB and index.
