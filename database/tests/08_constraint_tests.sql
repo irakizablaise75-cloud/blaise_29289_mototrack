@@ -4,7 +4,7 @@
 -- Project: MotoTrack
 -- Purpose: Demonstrate rejected primary-key, foreign-key, unique, not-null
 --          and check-constraint violations, plus the created-at default.
--- Run as BLAISE_ADMIN after 02_constraints.sql and before Phase VI triggers.
+-- Run as BLAISE_ADMIN after 02_constraints.sql and run_phase6.sql.
 
 SET SERVEROUTPUT ON;
 SET DEFINE OFF;
@@ -16,6 +16,7 @@ DECLARE
     l_rider_id riders.rider_id%TYPE;
     l_rider_code riders.rider_code%TYPE;
     l_created_at riders.created_at%TYPE;
+    l_test_date DATE;
     l_failures PLS_INTEGER := 0;
 
     PROCEDURE expect_constraint_error (
@@ -60,6 +61,32 @@ BEGIN
             -20044,
             'Run the constraint tests in I_29289_BLAISE_MOTOTRACK_DB.');
     END IF;
+
+    SELECT MIN(candidate_date)
+    INTO l_test_date
+    FROM (
+        SELECT TRUNC(SYSDATE) + LEVEL AS candidate_date
+        FROM dual
+        CONNECT BY LEVEL <= 30
+    )
+    WHERE TO_CHAR(candidate_date, 'DY', 'NLS_DATE_LANGUAGE=ENGLISH')
+              IN ('SAT', 'SUN')
+      AND NOT EXISTS (
+          SELECT 1
+          FROM mototrack_holidays h
+          WHERE TRUNC(h.holiday_date) = candidate_date
+      );
+
+    IF l_test_date IS NULL THEN
+        RAISE_APPLICATION_ERROR(
+            -20047,
+            'Could not find a non-holiday weekend date for the test clock.');
+    END IF;
+
+    pkg_mototrack_test_clock.set_date(l_test_date);
+    DBMS_OUTPUT.PUT_LINE(
+        'Phase IV test clock set to '
+        || TO_CHAR(l_test_date, 'YYYY-MM-DD') || '.');
 
     SELECT MIN(rider_id), MIN(rider_code)
     INTO l_rider_id, l_rider_code
@@ -123,11 +150,17 @@ BEGIN
     END IF;
     ROLLBACK TO phase4_default_case;
 
+    pkg_mototrack_test_clock.clear_date;
+
     IF l_failures > 0 THEN
         RAISE_APPLICATION_ERROR(
             -20049,
             'One or more Phase IV constraint tests failed.');
     END IF;
+EXCEPTION
+    WHEN OTHERS THEN
+        pkg_mototrack_test_clock.clear_date;
+        RAISE;
 END;
 /
 

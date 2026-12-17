@@ -48,7 +48,7 @@ blaise_29289_mototrack/
 ├── tests/
 ├── trace/
 ├── innovation/
-└── screenshots/
+└── screenshots/ (flat Phase III–VI evidence; innovation remains separate)
 ```
 
 ## Problem Statement
@@ -105,7 +105,7 @@ The working input is the three original daily CSVs stored in `data/raw/daily_dat
 The Phase III submission files are at the repository root, in the exact locations required by the course:
 
 - `database/setup/` — numbered scripts `01_create_pdb.sql` through `05_verify.sql`
-- `screenshots/` — EM Express and query-output evidence, organized by task
+- `screenshots/` — flat, phase-prefixed EM Express and query-output evidence
 
 Run the scripts in order using SQL*Plus or SQL Developer's script runner, with the connection and privileges specified in each script. Connect directly to the CDB root as SYSDBA to run `04_archive_log.sql`; it reports the current archive mode and does not change it. Do not enable ARCHIVELOG on the shared lab server. The PDB is `I_29289_BLAISE_MOTOTRACK_DB` and its administrator is `BLAISE_ADMIN`.
 
@@ -135,19 +135,17 @@ Run in this order:
 5. `@database/dml/07_load_tables.sql`
 6. `@database/ddl/03_indexes.sql`
 7. `@database/ddl/04_views.sql`
-8. `@database/tests/08_constraint_tests.sql`
-9. `@database/tests/09_cascade_tests.sql`
-10. `@queries/test_queries.sql`
-11. `@database/tests/10_validation.sql`
+8. `@queries/test_queries.sql`
+9. `@database/tests/10_validation.sql`
 
-The constraint and referential-action tests use temporary rows and roll them
-back. Run them before `@plsql/run_phase6.sql`, whose date-based triggers can
-intentionally reject writes. `03_indexes.sql` expects loaded daily rows so its
-before/after execution-plan comparison uses the project data.
+`03_indexes.sql` expects loaded daily rows so its before/after execution-plan
+comparison uses the project data. Run the Phase IV constraint and
+referential-action tests after Phase VI is installed; they use temporary rows
+and a session-scoped non-holiday weekend test clock, then clear the clock.
 
 ## Phase V — PL/SQL Development
 
-The Phase V submission follows the exam folder layout: `plsql/README.md`, `plsql/procedures/`, `plsql/functions/`, `plsql/packages/`, `plsql/analytics/`, `tests/` and `screenshots/08_phase5/`. Connect as `BLAISE_ADMIN` to `I_29289_BLAISE_MOTOTRACK_DB` and run `@plsql/run_phase5.sql` from the repository root. It creates the support tables, compiles the package and the five standalone procedures and five standalone functions in dependency order, then prints object status and compilation errors.
+The Phase V submission follows the exam folder layout: `plsql/README.md`, `plsql/procedures/`, `plsql/functions/`, `plsql/packages/`, `plsql/analytics/`, `tests/` and `screenshots/`. Connect as `BLAISE_ADMIN` to `I_29289_BLAISE_MOTOTRACK_DB` and run `@plsql/run_phase5.sql` from the repository root. It creates the support tables, compiles the package and the five standalone procedures and five standalone functions in dependency order, then prints object status and compilation errors.
 
 Run `@tests/01_phase5_package_tests.sql` next; it records normal, edge, invalid and rollback results in `MOTOTRACK_PHASE5_TEST_LOG`. Run the numbered scripts in `tests/evidence/` to spool the recorded results and window-function output to `tests/results/`; each log shows the PDB name. Design answers are in `plsql/README.md`.
 
@@ -157,6 +155,11 @@ Run `@plsql/run_phase6.sql` as `BLAISE_ADMIN` to create the holidays table,
 security audit table, restriction function, audit procedure, simple triggers
 and the compound trigger. Then run `@tests/02_phase6_security_tests.sql` and
 `@queries/phase6_audit_queries.sql` to demonstrate denials and audit entries.
+The Phase IV constraint and delete-rule tests can now be run with
+`@database/tests/08_constraint_tests.sql` and
+`@database/tests/09_cascade_tests.sql`; each temporarily sets the test clock to
+a non-holiday weekend so the weekday restrictions do not block its fixture
+writes, and clears the clock when it finishes.
 
 If the database administrator allows role creation, run
 `@plsql/triggers/04_security_roles.sql`. Use `trace/run_phase6_trace.sql` and
@@ -260,7 +263,7 @@ The complete pipeline is shown in
 │   └── triggers/
 ├── tests/
 ├── trace/
-├── screenshots/
+├── screenshots/ (flat Phase III–VI evidence)
 ├── innovation/
 └── docs/
     ├── research/

@@ -3,7 +3,7 @@
 -- Group: I
 -- Project: MotoTrack
 -- Purpose: Demonstrate ON DELETE CASCADE, ON DELETE SET NULL and NO ACTION.
--- Run as BLAISE_ADMIN after 02_constraints.sql and before Phase VI triggers.
+-- Run as BLAISE_ADMIN after 02_constraints.sql and run_phase6.sql.
 
 SET SERVEROUTPUT ON;
 SET DEFINE OFF;
@@ -19,6 +19,7 @@ DECLARE
     l_null_type_count NUMBER;
     l_sqlcode NUMBER;
     l_message VARCHAR2(1000);
+    l_test_date DATE;
     l_failures PLS_INTEGER := 0;
     l_test_type_code maintenance_type.type_code%TYPE :=
         'P4TYPE' || SUBSTR(RAWTOHEX(SYS_GUID()), 1, 8);
@@ -28,6 +29,32 @@ BEGIN
             -20046,
             'Run delete-rule tests in I_29289_BLAISE_MOTOTRACK_DB.');
     END IF;
+
+    SELECT MIN(candidate_date)
+    INTO l_test_date
+    FROM (
+        SELECT TRUNC(SYSDATE) + LEVEL AS candidate_date
+        FROM dual
+        CONNECT BY LEVEL <= 30
+    )
+    WHERE TO_CHAR(candidate_date, 'DY', 'NLS_DATE_LANGUAGE=ENGLISH')
+              IN ('SAT', 'SUN')
+      AND NOT EXISTS (
+          SELECT 1
+          FROM mototrack_holidays h
+          WHERE TRUNC(h.holiday_date) = candidate_date
+      );
+
+    IF l_test_date IS NULL THEN
+        RAISE_APPLICATION_ERROR(
+            -20048,
+            'Could not find a non-holiday weekend date for the test clock.');
+    END IF;
+
+    pkg_mototrack_test_clock.set_date(l_test_date);
+    DBMS_OUTPUT.PUT_LINE(
+        'Phase IV test clock set to '
+        || TO_CHAR(l_test_date, 'YYYY-MM-DD') || '.');
 
     SAVEPOINT phase4_delete_rules_start;
 
@@ -134,6 +161,11 @@ BEGIN
     ROLLBACK TO phase4_delete_rules_start;
     DBMS_OUTPUT.PUT_LINE(
         'All delete-rule test rows rolled back; original project data unchanged.');
+    pkg_mototrack_test_clock.clear_date;
+EXCEPTION
+    WHEN OTHERS THEN
+        pkg_mototrack_test_clock.clear_date;
+        RAISE;
 END;
 /
 
