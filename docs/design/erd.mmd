@@ -1,0 +1,119 @@
+%% Name: Irakiza Blaise
+%% Student ID: 29289
+%% Group: I
+%% Project: MotoTrack
+%% Editable Phase IV Oracle ERD source.
+%% PK/UQ/FK/CK/NN names and full sizes are defined in data_dictionary.md.
+%% Crow's-foot relationships show child optionality and the chosen delete rule.
+
+erDiagram
+    RIDERS ||--o{ DAILY_OPERATIONS : "NO ACTION - financial history"
+    SOURCE_GROUP ||--o{ DAILY_OPERATIONS : "NO ACTION - retain group history"
+    RIDERS ||--o{ MAINTENANCE_EVENTS : "ON DELETE CASCADE"
+    MAINTENANCE_TYPE o|--o{ MAINTENANCE_EVENTS : "ON DELETE SET NULL"
+
+    RIDERS {
+        NUMBER rider_id PK
+        VARCHAR2 rider_code UK "NOT NULL"
+        TIMESTAMP created_at "NOT NULL DEFAULT SYSTIMESTAMP"
+    }
+
+    SOURCE_GROUP {
+        VARCHAR2 group_code PK
+        VARCHAR2 group_name UK "NOT NULL"
+        VARCHAR2 study_phase "CK_SOURCE_GROUP_PHASE"
+        VARCHAR2 powertrain "CK_SOURCE_GROUP_POWERTRAIN"
+        VARCHAR2 control_role "CK_SOURCE_GROUP_ROLE"
+        DATE start_date "CK_SOURCE_GROUP_DATES"
+        DATE end_date "CK_SOURCE_GROUP_DATES"
+    }
+
+    DAILY_OPERATIONS {
+        NUMBER daily_id PK
+        NUMBER rider_id FK "FK_DAILY_RIDERS NOT NULL"
+        VARCHAR2 source_group FK "FK_DAILY_SOURCE_GROUP NOT NULL"
+        DATE operating_date UK "UQ_DAILY_GROUP_DATE NOT NULL"
+        NUMBER distance_km "CK_DAILY_DISTANCE"
+        NUMBER duration_min "CK_DAILY_DURATION"
+        NUMBER idle_time_min "CK_DAILY_IDLE"
+        NUMBER revenue_kes "CK_DAILY_REVENUE"
+        NUMBER maintenance_kes "CK_DAILY_MAINTENANCE"
+        NUMBER fuel_cost_kes "CK_DAILY_FUEL_COST"
+        NUMBER fuel_unit_cost_kes_per_l "CK_DAILY_FUEL_UNIT"
+        NUMBER fuel_amount_l "CK_DAILY_FUEL_AMOUNT"
+        NUMBER battery_swap_cost_kes "CK_DAILY_BATTERY_COST"
+        NUMBER kwh_charging "CK_DAILY_KWH"
+        TIMESTAMP created_at "NOT NULL DEFAULT SYSTIMESTAMP"
+    }
+
+    MAINTENANCE_TYPE {
+        VARCHAR2 type_code PK
+        VARCHAR2 type_name UK "NOT NULL"
+        VARCHAR2 description
+    }
+
+    MAINTENANCE_EVENTS {
+        NUMBER maintenance_event_id PK
+        NUMBER rider_id FK "FK_MAINTENANCE_RIDERS NOT NULL"
+        DATE maintenance_date "NOT NULL"
+        VARCHAR2 maintenance_type FK "FK_MAINTENANCE_EVENT_TYPE nullable"
+        VARCHAR2 description
+        NUMBER amount_kes "CK_MAINTENANCE_AMOUNT NOT NULL"
+        NUMBER odometer_km "CK_MAINTENANCE_ODOMETER"
+        TIMESTAMP recorded_at "NOT NULL DEFAULT SYSTIMESTAMP"
+    }
+
+    AUDIT_LOG {
+        NUMBER audit_id PK
+        VARCHAR2 table_name "NOT NULL"
+        VARCHAR2 record_key
+        VARCHAR2 action_type "CK_AUDIT_ACTION_TYPE NOT NULL"
+        VARCHAR2 changed_by "NOT NULL"
+        TIMESTAMP changed_at "NOT NULL DEFAULT SYSTIMESTAMP"
+        VARCHAR2 old_summary
+        VARCHAR2 new_summary
+    }
+
+    STG_DAILY_BASELINE_FUEL {
+        VARCHAR2 rider_code
+        VARCHAR2 operating_date
+        VARCHAR2 distance_km
+        VARCHAR2 duration_min
+        VARCHAR2 idle_time_min
+        VARCHAR2 revenue_kes
+        VARCHAR2 maintenance_kes
+        VARCHAR2 fuel_cost_kes
+        VARCHAR2 fuel_unit_cost_kes_per_l
+        VARCHAR2 fuel_amount_l
+    }
+
+    STG_DAILY_TRANSITION_FUEL {
+        VARCHAR2 rider_code
+        VARCHAR2 operating_date
+        VARCHAR2 distance_km
+        VARCHAR2 duration_min
+        VARCHAR2 idle_time_min
+        VARCHAR2 revenue_kes
+        VARCHAR2 maintenance_kes
+        VARCHAR2 fuel_cost_kes
+        VARCHAR2 fuel_unit_cost_kes_per_l
+        VARCHAR2 fuel_amount_l
+    }
+
+    STG_DAILY_TRANSITION_ELECTRIC {
+        VARCHAR2 rider_code
+        VARCHAR2 operating_date
+        VARCHAR2 distance_km
+        VARCHAR2 duration_min
+        VARCHAR2 idle_time_min
+        VARCHAR2 revenue_kes
+        VARCHAR2 maintenance_kes
+        VARCHAR2 battery_swap_cost_kes
+        VARCHAR2 kwh_charging
+    }
+
+%% DAILY_OPERATIONS has UQ_DAILY_GROUP_DATE on
+%% (rider_id, source_group, operating_date).
+%% CK_DAILY_GROUP_COSTS enforces mutually exclusive fuel/electric measures.
+%% Staging tables are raw CSV imports and intentionally have no constraints.
+%% AUDIT_LOG is standalone and intentionally has no foreign keys.

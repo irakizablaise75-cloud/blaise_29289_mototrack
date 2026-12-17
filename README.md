@@ -24,6 +24,7 @@ blaise_29289_mototrack/
 │   ├── business_process/
 │   ├── design/normalization.md
 │   ├── design/erd.png
+│   ├── design/erd.mmd
 │   ├── design/data_dictionary.md
 │   ├── pipeline/data_pipeline.png
 │   ├── presentation/
@@ -34,6 +35,9 @@ blaise_29289_mototrack/
 │   ├── 03_tablespaces.sql
 │   ├── 04_archive_log.sql
 │   └── 05_verify.sql
+├── database/ddl/
+├── database/dml/
+├── database/tests/
 ├── plsql/
 │   ├── procedures/
 │   ├── functions/
@@ -107,11 +111,39 @@ Run the scripts in order using SQL*Plus or SQL Developer's script runner, with t
 
 ## Phase IV — Tables, Data Loading and Validation
 
-The final repository keeps the required source data and evidence under `data/`,
-`queries/`, `tests/`, `docs/design/`, and `screenshots/`. Tables, constraints,
-loading, validation, execution-plan evidence and reporting views are represented
-by the preserved test and screenshot evidence. Run and verify database work
-while connected to `I_29289_BLAISE_MOTOTRACK_DB`.
+Phase IV now includes runnable schema, loading, cleaning, index, view, constraint
+and validation scripts under `database/ddl/`, `database/dml/` and
+`database/tests/`. The editable ERD source is `docs/design/erd.mmd`; the rendered
+diagram and physical data dictionary are in `docs/design/`.
+
+Run the scripts as `BLAISE_ADMIN` connected to
+`I_29289_BLAISE_MOTOTRACK_DB`. Start SQL*Plus from the repository root so the
+SQL*Loader control files can find `data/raw/daily_data/`. SQL*Loader must be
+installed and available on `PATH`; `05_staging_load.sql` prompts for the
+Oracle service alias and SQL*Loader prompts for the password. It writes loader
+logs to the operating system temporary directory.
+
+The create-table and constraint scripts are for a fresh Phase IV schema and
+should be run once; they do not drop existing tables or data.
+
+Run in this order:
+
+1. `@database/ddl/01_create_tables.sql`
+2. `@database/ddl/02_constraints.sql`
+3. `@database/dml/05_staging_load.sql`
+4. `@database/dml/06_clean.sql`
+5. `@database/dml/07_load_tables.sql`
+6. `@database/ddl/03_indexes.sql`
+7. `@database/ddl/04_views.sql`
+8. `@database/tests/08_constraint_tests.sql`
+9. `@database/tests/09_cascade_tests.sql`
+10. `@queries/test_queries.sql`
+11. `@database/tests/10_validation.sql`
+
+The constraint and referential-action tests use temporary rows and roll them
+back. Run them before `@plsql/run_phase6.sql`, whose date-based triggers can
+intentionally reject writes. `03_indexes.sql` expects loaded daily rows so its
+before/after execution-plan comparison uses the project data.
 
 ## Phase V — PL/SQL Development
 
@@ -210,12 +242,15 @@ The complete pipeline is shown in
 │   ├── raw/daily_data/
 │   └── dataset_card.md
 ├── database/
-│   └── setup/
-│       ├── 01_create_pdb.sql
-│       ├── 02_create_user.sql
-│       ├── 03_tablespaces.sql
-│       ├── 04_archive_log.sql
-│       └── 05_verify.sql
+│   ├── setup/
+│   │   ├── 01_create_pdb.sql
+│   │   ├── 02_create_user.sql
+│   │   ├── 03_tablespaces.sql
+│   │   ├── 04_archive_log.sql
+│   │   └── 05_verify.sql
+│   ├── ddl/
+│   ├── dml/
+│   └── tests/
 ├── queries/
 ├── plsql/
 │   ├── procedures/
